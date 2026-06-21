@@ -24,11 +24,14 @@ import io.github.hollow.Controllers.AudioController;
 import io.github.hollow.Controllers.LanguageController;
 import io.github.hollow.Controllers.MainMenuController;
 import io.github.hollow.models.AppModel;
-import io.github.hollow.models.MainMenuModel;
+import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.ui.MenuPointer;
 
+import java.util.Arrays;
+import java.util.List;
+
 public class MainMenuScreen implements Screen {
-    private final MainMenuModel model;
+    private final ButtonMenuModel model;
     private final MainMenuController controller;
     private final AudioController audioController;
     private final LanguageController languageController;
@@ -53,7 +56,9 @@ public class MainMenuScreen implements Screen {
     private final Vector2 stageCoords = new Vector2();
 
     public MainMenuScreen() {
-        this.model = new MainMenuModel();
+        this.model = new ButtonMenuModel(
+            Arrays.asList("startBtn", "optionsBtn", "guideBtn", "achievementsBtn", "quitBtn")
+        );
         this.controller = new MainMenuController(model);
         this.audioController = new AudioController();
         this.languageController = new LanguageController();
@@ -106,14 +111,14 @@ public class MainMenuScreen implements Screen {
         menuTable.center().bottom().padBottom(120);
         menuTable.defaults().spaceBottom(30);
 
-        String[] buttonNames = model.getMenuNames();
-        buttons = new TextButton[buttonNames.length];
-        leftPointers = new MenuPointer[buttonNames.length];
-        rightPointers = new MenuPointer[buttonNames.length];
+        List<String> buttonNames = model.getMenuNames();
+        buttons = new TextButton[buttonNames.size()];
+        leftPointers = new MenuPointer[buttonNames.size()];
+        rightPointers = new MenuPointer[buttonNames.size()];
 
-        for (int i = 0; i < buttonNames.length; i++) {
+        for (int i = 0; i < buttonNames.size(); i++) {
             final int id = i;
-            buttons[i] = new TextButton(languageController.getText(buttonNames[i]), buttonStyle);
+            buttons[i] = new TextButton(languageController.getText(buttonNames.get(i)), buttonStyle);
 
             buttons[i].addListener(new InputListener() {
                 @Override
@@ -142,7 +147,7 @@ public class MainMenuScreen implements Screen {
         stack.add(menuTable);
         stage.addActor(stack);
 
-        for (int i = 0; i < buttonNames.length; i++) {
+        for (int i = 0; i < buttonNames.size(); i++) {
             stage.addActor(leftPointers[i]);
             stage.addActor(rightPointers[i]);
         }
@@ -251,5 +256,9 @@ public class MainMenuScreen implements Screen {
             particleEffect.dispose();
         if(blankTexture != null)
             blankTexture.dispose();
+        for(int i = 0; i < model.getMenuNames().size(); i++) {
+            leftPointers[i].dispose();
+            rightPointers[i].dispose();
+        }
     }
 }

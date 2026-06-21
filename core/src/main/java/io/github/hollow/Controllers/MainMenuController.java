@@ -1,14 +1,14 @@
 package io.github.hollow.Controllers;
 
 import com.badlogic.gdx.Gdx;
-import io.github.hollow.models.MainMenuModel;
+import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.OptionsMenuScreen;
 
 public class MainMenuController {
-    private final MainMenuModel model;
+    private final ButtonMenuModel model;
 
-    public MainMenuController(MainMenuModel model) {
+    public MainMenuController(ButtonMenuModel model) {
         this.model = model;
     }
 

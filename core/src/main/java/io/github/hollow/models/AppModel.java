@@ -21,7 +21,7 @@ public class AppModel {
         masterVolume = 1;
 
         currentMusic = Musics.MAIN_MENU_MUSIC;
-        currentLanguage = Languages.ENGLISH;
+        currentLanguage = Languages.SPANISH;
     }
 
     public float getBrightness() {

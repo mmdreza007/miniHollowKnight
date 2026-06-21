@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import jdk.jfr.Frequency;
 
 public class MenuPointer extends Actor {
     private final Animation<TextureRegion> animation;
@@ -85,5 +86,11 @@ public class MenuPointer extends Actor {
 
     public boolean isHidden() {
         return playState == 0;
+    }
+
+    public void dispose() {
+        for(TextureRegion region : animation.getKeyFrames()) {
+            region.getTexture().dispose();
+        }
     }
 }

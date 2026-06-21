@@ -1,8 +1,14 @@
 package io.github.hollow.models;
 
-public class MainMenuModel {
+import java.util.List;
+
+public class ButtonMenuModel {
     private int hoveredButton = -1;
-    private String[] menuNames = {"startBtn", "optionsBtn", "guideBtn", "achievementsBtn", "quitBtn"};
+    private final List<String> menuNames;
+
+    public ButtonMenuModel(List<String> menuNames) {
+        this.menuNames = menuNames;
+    }
 
     public int getHoveredButton() {
         return hoveredButton;
@@ -12,7 +18,7 @@ public class MainMenuModel {
         this.hoveredButton = hoveredButton;
     }
 
-    public String[] getMenuNames() {
+    public List<String> getMenuNames() {
         return menuNames;
     }
 }
