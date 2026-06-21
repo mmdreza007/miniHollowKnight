@@ -21,7 +21,6 @@ import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.ui.MenuPointer;
 import io.github.hollow.ui.TopMenuDivider;
-import io.github.hollow.ui.UiManager;
 
 import java.util.Arrays;
 import java.util.List;
@@ -266,5 +265,11 @@ public class OptionsMenuScreen implements Screen {
             particleEffect.dispose();
         if(blankTexture != null)
             blankTexture.dispose();
+        for (int i = 0; i < buttons.length; i++) {
+            leftPointers[i].dispose();
+            rightPointers[i].dispose();
+        }
+        if(divider != null)
+            divider.dispose();
     }
 }
