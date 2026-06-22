@@ -1,6 +1,7 @@
 package io.github.hollow.views;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -41,6 +42,7 @@ public class OptionsMenuScreen implements Screen {
 
     private ParticleEffect particleEffect;
 
+    private Label menuTitle;
     private TextButton[] buttons;
 
     private MenuPointer[] leftPointers;
@@ -93,7 +95,7 @@ public class OptionsMenuScreen implements Screen {
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = titleFont;
         labelStyle.fontColor = Color.WHITE;
-        Label menuTitle = new Label(languageController.getText("optionsTitle"), labelStyle);
+        menuTitle = new Label(languageController.getText("optionsTitle"), labelStyle);
         menuTable.add(menuTitle).center().row();
 
         divider = new TopMenuDivider("decorations", 9, 0.03f);

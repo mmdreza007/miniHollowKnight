@@ -20,8 +20,6 @@ public class TopMenuDivider extends Actor {
             String fileName = String.format("%s/Top_Menu%02d.png", path, i);
             Texture texture = new Texture(Gdx.files.internal(fileName));
             frames[i] = new TextureRegion(texture);
-
-            Gdx.app.log("DEBUG", fileName + " is in animation.");
         }
 
         animation = new Animation<>(frameDuration, frames);

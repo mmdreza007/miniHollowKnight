@@ -16,6 +16,24 @@ public enum Texts {
     AUDIO_OPTIONS_BTN("audioOptionsBtn", Arrays.asList("AUDIO", "AUDIO")),
     VIDEO_OPTIONS_BTN("videoOptionsBtn", Arrays.asList("VIDEO", "VIDEO")),
     KEYBOARD_OPTIONS_BTN("keyboardOptionsBtn", Arrays.asList("KEYBOARD", "TECLADO")),
+
+    KEYBOARD_OPTIONS_TITLE("keyboardTitle", Arrays.asList("KEYBOARD", "TECLADO")),
+    UP_KEY("upKey", Arrays.asList("UP", "ARRIBA")),
+    DOWN_KEY("downKey", Arrays.asList("DOWN", "ABAJO")),
+    JUMP_KEY("jumpKey", Arrays.asList("JUMP", "SALTAR")),
+    SUPER_DASH_KEY("superDashKey", Arrays.asList("SUPER DASH", "SUPERVANCE RAPIDO")),
+    DREAM_NAIL_KEY("dreamNailKey", Arrays.asList("DREAM NAIL", "AGUIJON ONIRICO")),
+    QUICK_CAST_KEY("quickCastKey", Arrays.asList("QUICK CAST", "HECHIZO RAPIDO")),
+    LEFT_KEY("leftKey", Arrays.asList("LEFT", "IZQUIERDA")),
+    RIGHT_KEY("rightKey", Arrays.asList("RIGHT", "DERECHA")),
+    ATTACK_KEY("attackKey", Arrays.asList("ATTACK", "ATACAR")),
+    DASH_KEY("dashKey", Arrays.asList("DASH", "AVANCE RAPIDO")),
+    FOCUS_CAST_KEY("focusCastKey", Arrays.asList("FOCUS / CAST", "LANZAR HECHIZOS")),
+    INVENTORY_KEY("inventoryKey", Arrays.asList("INVENTORY", "INVENTORIO")),
+    UNMAPPED_KEY("unmapped", Arrays.asList("Unmapped", "No Asignado")),
+
+    RESET_BTN("resetBtn", Arrays.asList("RESET", "RESTABLECER")),
+
     BACK("backBtn", Arrays.asList("BACK", "ATRAS")),
     ;
 

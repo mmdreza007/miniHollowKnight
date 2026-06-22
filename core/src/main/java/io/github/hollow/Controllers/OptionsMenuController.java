@@ -2,6 +2,7 @@ package io.github.hollow.Controllers;
 
 import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.ui.UiManager;
+import io.github.hollow.views.KeyboardOptionScreen;
 import io.github.hollow.views.MainMenuScreen;
 
 public class OptionsMenuController {
@@ -24,6 +25,7 @@ public class OptionsMenuController {
             case 2:
                 break;
             case 3:
+                UiManager.setScreen(new KeyboardOptionScreen());
                 break;
             case 4:
                 UiManager.setScreen(new MainMenuScreen());
