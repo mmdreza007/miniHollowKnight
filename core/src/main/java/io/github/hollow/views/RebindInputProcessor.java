@@ -8,9 +8,25 @@ public class RebindInputProcessor extends InputAdapter {
     private String keyName;
     private boolean waiting;
 
+    private final String[] prefKeys = {
+        "KEY_UP", "KEY_DOWN", "KEY_LEFT", "KEY_RIGHT", "KEY_JUMP", "KEY_ATTACK",
+        "KEY_SUPER_DASH", "KEY_DASH", "KEY_DREAM_NAIL", "KEY_FOCUS_CAST", "KEY_QUICK_CAST", "KEY_INVENTORY"
+    };
+
     public void startWaiting(String keyName) {
         this.keyName = keyName;
         this.waiting = true;
+    }
+
+    private void handleDuplication(int keyCode, boolean mouse) {
+        for (String prefKey : prefKeys) {
+            if (prefKey.equals(keyName))
+                continue;
+
+            if(KeybindManager.getCodeByName(prefKey) == keyCode && KeybindManager.isMouseControl(prefKey) == mouse) {
+                KeybindManager.saveKey(prefKey, Input.Keys.UNKNOWN, false);
+            }
+        }
     }
 
     @Override
@@ -23,6 +39,8 @@ public class RebindInputProcessor extends InputAdapter {
             return true;
         }
 
+        handleDuplication(keycode, false);
+
         KeybindManager.saveKey(keyName, keycode, false);
         waiting = false;
         return true;
@@ -32,6 +50,8 @@ public class RebindInputProcessor extends InputAdapter {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         if(!waiting)
             return false;
+
+        handleDuplication(button, true);
 
         KeybindManager.saveKey(keyName, button, true);
         waiting = false;

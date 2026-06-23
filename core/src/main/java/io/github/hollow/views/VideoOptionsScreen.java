@@ -1,0 +1,311 @@
+package io.github.hollow.views;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.ParticleEffect;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.hollow.Controllers.AudioController;
+import io.github.hollow.Controllers.LanguageController;
+import io.github.hollow.Controllers.OptionsMenuController;
+import io.github.hollow.models.AppModel;
+import io.github.hollow.models.ButtonMenuModel;
+import io.github.hollow.ui.MenuPointer;
+import io.github.hollow.ui.TopMenuDivider;
+import io.github.hollow.ui.UiManager;
+
+import java.util.Arrays;
+
+public class VideoOptionsScreen implements Screen {
+    private final ButtonMenuModel model;
+    private final OptionsMenuController controller;
+    private final AudioController audioController;
+    private final LanguageController languageController;
+
+    private Texture blankTexture;
+    private Texture blankTextureInactive;
+
+    private float blackOverlayAlpha = 0;
+
+    private Stage stage;
+    private Texture backgroundTexture;
+    private BitmapFont font;
+    private BitmapFont titleFont;
+
+    private ParticleEffect particleEffect;
+
+    private Label menuTitle;
+    private TextButton[] buttons;
+
+    private MenuPointer[] leftPointers;
+    private MenuPointer[] rightPointers;
+
+    private TopMenuDivider divider;
+
+    private Texture brightnessPictureTexture;
+
+    private Slider brightnessSlider;
+    private Label brightnessText;
+
+    private final Vector2 stageCoords = new Vector2();
+
+    public VideoOptionsScreen() {
+        this.model = new ButtonMenuModel(
+            Arrays.asList("resetBtn", "backBtn")
+        );
+        this.controller = new OptionsMenuController(this.model);
+        this.audioController = new AudioController();
+        this.languageController = new LanguageController();
+    }
+
+    @Override
+    public void show() {
+        audioController.run();
+        font = new BitmapFont(Gdx.files.internal("font/tarjan.fnt"));
+        titleFont = new BitmapFont(Gdx.files.internal("font/titleFont.fnt"));
+
+        stage = new Stage(new ScreenViewport());
+        Gdx.input.setInputProcessor(stage);
+
+        Stack stack = new Stack();
+        stack.setFillParent(true);
+
+        backgroundTexture = new Texture(Gdx.files.internal("background/blue.jpg"));
+        Image background = new Image(backgroundTexture);
+
+        stack.add(background);
+
+        TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
+        buttonStyle.font = font;
+        buttonStyle.fontColor = Color.WHITE;
+        buttonStyle.overFontColor = Color.LIGHT_GRAY;
+        buttonStyle.downFontColor = Color.DARK_GRAY;
+
+        Table menuTable = new Table();
+        menuTable.setFillParent(true);
+        menuTable.center().top().padTop(100);
+        menuTable.defaults().spaceBottom(40);
+
+        Table backBtnWrapper = new Table();
+        backBtnWrapper.center().bottom().padBottom(50);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = titleFont;
+        labelStyle.fontColor = Color.WHITE;
+        menuTitle = new Label(languageController.getText("videoOptionsTitle"), labelStyle);
+        menuTable.add(menuTitle).center().row();
+
+        divider = new TopMenuDivider("decorations", 9, 0.03f);
+        menuTable.add(divider).size(1000, 64).center().row();
+
+        brightnessPictureTexture = new Texture(Gdx.files.internal("pictures/brightness_image.png"));
+        Image brightnessPicture = new Image(brightnessPictureTexture);
+        menuTable.add(brightnessPicture).size(600, 270).center().padBottom(20).row();
+
+        Table sliderRow = buildSliderRow();
+        menuTable.add(sliderRow).width(900).center().row();
+
+        Table bottomWrapper = new Table();
+        bottomWrapper.center().bottom().padBottom(70);
+        bottomWrapper.defaults().padBottom(30);
+
+        java.util.List<String> buttonNames = model.getMenuNames();
+        buttons = new TextButton[buttonNames.size()];
+        leftPointers = new MenuPointer[buttonNames.size()];
+        rightPointers = new MenuPointer[buttonNames.size()];
+
+        for (int i = 0; i < buttonNames.size(); i++) {
+            final int id = i;
+            buttons[i] = new TextButton(languageController.getText(buttonNames.get(i)), buttonStyle);
+
+            buttons[i].addListener(new InputListener() {
+                @Override
+                public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                    if(pointer == -1) controller.handleHover(id);
+                }
+            });
+
+            buttons[i].addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    if(id == 0) {
+                        AppModel.getInstance().setBrightness(100);
+                        brightnessSlider.setValue(1);
+                        return;
+                    }
+
+                    for (int j = 0; j < buttons.length; j++) {
+                        leftPointers[j].setVisible(false);
+                        rightPointers[j].setVisible(false);
+
+                        buttons[j].addAction(Actions.fadeOut(0.2f));
+                    }
+                    menuTitle.addAction(Actions.fadeOut(0.2f));
+                    brightnessPicture.setVisible(false);
+                    sliderRow.setVisible(false);
+
+                    divider.setReverse(new Runnable() {
+                        @Override
+                        public void run() {
+                            UiManager.setScreen(new OptionsMenuScreen());
+                        }
+                    });
+                }
+            });
+
+            bottomWrapper.add(buttons[i]).row();
+
+            leftPointers[i] = new MenuPointer("pointer", 10, 0.02f);
+            leftPointers[i].setSize(32, 32);
+
+            rightPointers[i] = new MenuPointer("pointer", 10, 0.02f);
+            rightPointers[i].setSize(32, 32);
+            rightPointers[i].setFlipX(true);
+        }
+
+        stack.add(menuTable);
+        stack.add(bottomWrapper);
+        stage.addActor(stack);
+
+        for(int i = 0; i < buttonNames.size(); i++) {
+            stage.addActor(leftPointers[i]);
+            stage.addActor(rightPointers[i]);
+        }
+
+        particleEffect = new ParticleEffect();
+        particleEffect.load(Gdx.files.internal("particles/void_particles.p"), Gdx.files.internal("particles"));
+        particleEffect.setPosition(Gdx.graphics.getWidth() / 2f, Gdx.graphics.getHeight() / 2f);
+        particleEffect.start();
+    }
+
+    private Table buildSliderRow() {
+        Table row = new Table();
+        row.defaults().space(40);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle(font, Color.WHITE);
+        Label label = new Label(languageController.getText("brightnessText"), labelStyle);
+        row.add(label).left();
+
+        Pixmap pixmapActive = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmapActive.setColor(Color.WHITE);
+        pixmapActive.fill();
+        blankTexture = new Texture(pixmapActive);
+        pixmapActive.dispose();
+
+        Pixmap pixmapInactive = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmapInactive.setColor(new Color(1, 1, 1, 0.25f));
+        pixmapInactive.fill();
+        Texture blankTextureInactive = new Texture(pixmapInactive);
+        pixmapInactive.dispose();
+
+        TextureRegionDrawable active = new TextureRegionDrawable(new TextureRegion(blankTexture));
+        TextureRegionDrawable inactive = new TextureRegionDrawable(new TextureRegion(blankTextureInactive));
+
+        inactive.setLeftWidth(0);
+        inactive.setRightWidth(0);
+        active.setLeftWidth(0);
+        active.setRightWidth(0);
+
+        Slider.SliderStyle sliderStyle = new Slider.SliderStyle();
+        sliderStyle.background = inactive;
+        sliderStyle.knobBefore = active;
+
+        sliderStyle.background.setMinHeight(3);
+        sliderStyle.knobBefore.setMinHeight(3);
+
+        brightnessSlider = new Slider(0.0f, 1.0f, 0.01f, false, sliderStyle);
+
+        float currentBrightness = AppModel.getInstance().getBrightness();
+        float showedBrightness = (currentBrightness - 0.2f) / 0.8f;
+        brightnessSlider.setValue(Math.min(1, Math.max(0, showedBrightness)));
+
+        int percent = Math.round(currentBrightness * 100);
+        brightnessText = new Label(percent + "%", labelStyle);
+
+        brightnessSlider.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                float val = brightnessSlider.getValue();
+                int percent = Math.round(val * 100);
+                brightnessText.setText(percent + "%");
+                AppModel.getInstance().setBrightness(val * 0.8f + 0.2f);
+            }
+        });
+
+        row.add(brightnessSlider).growX().padTop(10).padRight(20);
+        row.add(brightnessText).width(80).right();
+
+        return row;
+    }
+
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        particleEffect.update(delta);
+        stage.act(delta);
+        stage.draw();
+
+        stage.getBatch().setProjectionMatrix(stage.getCamera().combined);
+        stage.getBatch().begin();
+        particleEffect.draw(stage.getBatch());
+
+        float blackOverlayAlpha = 1 - AppModel.getInstance().getBrightness();
+        stage.getBatch().setColor(0, 0, 0, blackOverlayAlpha);
+        stage.getBatch().draw(blankTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        stage.getBatch().setColor(Color.WHITE);
+        stage.getBatch().end();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
+        if (particleEffect != null) {
+            particleEffect.setPosition(width / 2f, height / 2f);
+        }
+    }
+
+    @Override
+    public void pause() {
+
+    }
+
+    @Override
+    public void resume() {
+
+    }
+
+    @Override
+    public void hide() {
+
+    }
+
+    @Override
+    public void dispose() {
+        stage.dispose();
+        if (backgroundTexture != null) backgroundTexture.dispose();
+        if (blankTexture != null) blankTexture.dispose();
+        if (font != null) font.dispose();
+        if (titleFont != null) titleFont.dispose();
+        if (particleEffect != null) particleEffect.dispose();
+        if (divider != null) divider.dispose();
+        if (blankTextureInactive != null) blankTextureInactive.dispose();
+        if(brightnessPictureTexture != null) brightnessPictureTexture.dispose();
+    }
+}

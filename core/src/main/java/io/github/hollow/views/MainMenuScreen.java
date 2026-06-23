@@ -87,15 +87,7 @@ public class MainMenuScreen implements Screen {
         topTable.center().top().padTop(80);
 
         logoTexture = new Texture(Gdx.files.internal("logo/logo.png"));
-
-        int regionX = 35;
-        int regionY = 1500;
-        int regionWidth = 1200;
-        int regionHeight = 548;
-
-        TextureRegion logoRegion = new TextureRegion(logoTexture, regionX, regionY, regionWidth, regionHeight);
-
-        logo = new Image(logoRegion);
+        logo = new Image(logoTexture);
 
         topTable.add(logo).size(900, 411);
 

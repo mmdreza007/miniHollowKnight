@@ -3,6 +3,7 @@ package io.github.hollow.views;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Preferences;
+import io.github.hollow.Controllers.LanguageController;
 
 public class KeybindManager {
     private static final String PREF_NAME = "gameKeybinds";
@@ -146,6 +147,8 @@ public class KeybindManager {
                 default: return "MOUSE-" + code;
             }
         }
+        if(code == Input.Keys.UNKNOWN)
+            return new LanguageController().getText("unmapped");
         return Input.Keys.toString(code);
     }
 

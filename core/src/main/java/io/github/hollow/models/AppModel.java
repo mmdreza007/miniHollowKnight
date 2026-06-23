@@ -9,6 +9,8 @@ public class AppModel {
     private float masterVolume;
     private Musics currentMusic;
 
+    private boolean showAchievement;
+
     private float brightness = 1f;
 
     private Languages currentLanguage;
@@ -20,8 +22,22 @@ public class AppModel {
         soundVolume = 1;
         masterVolume = 1;
 
+        showAchievement = true;
+
         currentMusic = Musics.MAIN_MENU_MUSIC;
-        currentLanguage = Languages.SPANISH;
+        currentLanguage = Languages.ENGLISH;
+    }
+
+    public float getMasterVolume() {
+        return masterVolume;
+    }
+
+    public boolean isShowAchievement() {
+        return showAchievement;
+    }
+
+    public void setShowAchievement(boolean showAchievement) {
+        this.showAchievement = showAchievement;
     }
 
     public float getBrightness() {

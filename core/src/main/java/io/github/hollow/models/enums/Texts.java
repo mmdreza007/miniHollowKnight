@@ -32,6 +32,20 @@ public enum Texts {
     INVENTORY_KEY("inventoryKey", Arrays.asList("INVENTORY", "INVENTORIO")),
     UNMAPPED_KEY("unmapped", Arrays.asList("Unmapped", "No Asignado")),
 
+    GAME_OPTIONS_TITLE("gameOptionsTitle", Arrays.asList("GAME OPTIONS", "OPCIONES DE JUEGO")),
+    LANGUAGE_BTN("languageBtn", Arrays.asList("LANGUAGE:    ", "IDIOMA:    ")),
+    SHOW_ACHIEVEMENTS_BTN("showAchievementBtn", Arrays.asList("SHOW ACHIEVEMENTS:    ", "MOSTRAR LOGROS:    ")),
+    ON_TEXT("onText", Arrays.asList("ON", "ACTIVADO")),
+    OFF_TEXT("offText", Arrays.asList("OFF", "DESACTIVATO")),
+
+    VIDEO_OPTIONS_TITLE("videoOptionsTitle", Arrays.asList("VIDEO OPTIONS", "VIDEO")),
+    BRIGHTNESS_TEXT("brightnessText", Arrays.asList("BRIGHTNESS", "BRILLO")),
+
+    AUDIO_OPTIONS_TITLE("audioOptionsTitle", Arrays.asList("AUDIO", "AUDIO")),
+    MASTER_VOLUME_TEXT("masterVolumeText", Arrays.asList("MASTER VOLUME", "VOLUMEN GLOBAL")),
+    MUSIC_VOLUME_TEXT("musicVolumeText", Arrays.asList("MUSIC VOLUME", "VOLUMEN DE MUSICA")),
+    SOUND_VOLUME_TEXT("soundVolumeText", Arrays.asList("SOUND VOLUME", "VOLUMEN DE SONIDO")),
+
     RESET_BTN("resetBtn", Arrays.asList("RESET", "RESTABLECER")),
 
     BACK("backBtn", Arrays.asList("BACK", "ATRAS")),
