@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.OptionsMenuScreen;
+import io.github.hollow.views.StartGameScreen;
 
 public class MainMenuController {
     private final ButtonMenuModel model;
@@ -19,7 +20,7 @@ public class MainMenuController {
     public void handleClicking(int buttonId) {
         switch (buttonId) {
             case 0:
-                Gdx.app.log("EVENT", "going to start menu");
+                UiManager.setScreen(new StartGameScreen());
                 break;
             case 1:
                 UiManager.setScreen(new OptionsMenuScreen());

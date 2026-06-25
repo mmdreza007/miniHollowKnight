@@ -46,6 +46,10 @@ public enum Texts {
     MUSIC_VOLUME_TEXT("musicVolumeText", Arrays.asList("MUSIC VOLUME", "VOLUMEN DE MUSICA")),
     SOUND_VOLUME_TEXT("soundVolumeText", Arrays.asList("SOUND VOLUME", "VOLUMEN DE SONIDO")),
 
+    START_GAME_TITLE("startGameTitle", Arrays.asList("SELECT PROFILE", "")),
+    NEW_GAME("newGame", Arrays.asList("NEW GAME", "")),
+    CLEAR_SAVE("clearSaveBtn", Arrays.asList("CLEAR SAVE", "")),
+
     RESET_BTN("resetBtn", Arrays.asList("RESET", "RESTABLECER")),
 
     BACK("backBtn", Arrays.asList("BACK", "ATRAS")),

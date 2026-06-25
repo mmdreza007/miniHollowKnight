@@ -5,7 +5,10 @@ import io.github.hollow.Controllers.AudioPlayer;
 
 public enum Musics {
     MAIN_MENU_MUSIC(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/mainMenuSong.wav")),
-        true, false));
+        true, false)),
+    CROSSROADS(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/crossroads.wav")),
+        true, false)),
+    ;
 
     private final AudioPlayer player;
 

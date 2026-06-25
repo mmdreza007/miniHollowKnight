@@ -1,9 +1,6 @@
 package io.github.hollow;
 
 import com.badlogic.gdx.Game;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.ScreenUtils;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.MainMenuScreen;
 

@@ -271,6 +271,34 @@ public class VideoOptionsScreen implements Screen {
         stage.getBatch().draw(blankTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         stage.getBatch().setColor(Color.WHITE);
         stage.getBatch().end();
+
+        int activeId = model.getHoveredButton();
+
+        for(int i = 0; i < buttons.length; i++) {
+            TextButton button = buttons[i];
+
+            stageCoords.set(0, 0);
+            button.localToStageCoordinates(stageCoords);
+
+            leftPointers[i].setPosition(
+                stageCoords.x - leftPointers[i].getWidth() - 15,
+                stageCoords.y + button.getHeight() / 2 - leftPointers[i].getHeight() / 2
+            );
+
+            rightPointers[i].setPosition(
+                stageCoords.x + button.getWidth() + 15,
+                stageCoords.y + button.getHeight() / 2 - rightPointers[i].getHeight() / 2
+            );
+
+            if(i == activeId) {
+                leftPointers[i].animateIn();
+                rightPointers[i].animateIn();
+            }
+            else {
+                leftPointers[i].animateOut();
+                rightPointers[i].animateOut();
+            }
+        }
     }
 
     @Override

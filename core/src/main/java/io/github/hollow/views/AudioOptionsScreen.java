@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -62,6 +63,8 @@ public class AudioOptionsScreen implements Screen {
 
     private Slider musicSlider;
     private Label musicText;
+
+    private final Vector2 stageCoords = new Vector2();
 
     public AudioOptionsScreen() {
         this.model = new ButtonMenuModel(
@@ -292,6 +295,34 @@ public class AudioOptionsScreen implements Screen {
         stage.getBatch().draw(blankTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         stage.getBatch().setColor(Color.WHITE);
         stage.getBatch().end();
+
+        int activeId = model.getHoveredButton();
+
+        for(int i = 0; i < buttons.length; i++) {
+            TextButton button = buttons[i];
+
+            stageCoords.set(0, 0);
+            button.localToStageCoordinates(stageCoords);
+
+            leftPointers[i].setPosition(
+                stageCoords.x - leftPointers[i].getWidth() - 15,
+                stageCoords.y + button.getHeight() / 2 - leftPointers[i].getHeight() / 2
+            );
+
+            rightPointers[i].setPosition(
+                stageCoords.x + button.getWidth() + 15,
+                stageCoords.y + button.getHeight() / 2 - rightPointers[i].getHeight() / 2
+            );
+
+            if(i == activeId) {
+                leftPointers[i].animateIn();
+                rightPointers[i].animateIn();
+            }
+            else {
+                leftPointers[i].animateOut();
+                rightPointers[i].animateOut();
+            }
+        }
     }
 
     @Override

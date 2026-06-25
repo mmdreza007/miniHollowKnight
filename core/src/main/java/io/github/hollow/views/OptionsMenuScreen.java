@@ -161,10 +161,6 @@ public class OptionsMenuScreen implements Screen {
             stage.addActor(rightPointers[i]);
         }
 
-        font = new BitmapFont(Gdx.files.internal("font/tarjan.fnt"));
-
-        stage.addActor(stack);
-
         stage.act(0);
 
         particleEffect = new ParticleEffect();
