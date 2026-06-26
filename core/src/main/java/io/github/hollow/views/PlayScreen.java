@@ -21,17 +21,29 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.hollow.Controllers.AudioController;
 import io.github.hollow.Controllers.GameInputProcessor;
+import io.github.hollow.Controllers.PlayerPhysicsController;
 import io.github.hollow.models.AppModel;
+import io.github.hollow.models.PlayerModel;
 import io.github.hollow.models.Save;
-import io.github.hollow.models.enums.Musics;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class PlayScreen implements Screen {
     private final AudioController audioController;
+    private final Save save;
 
     private SpriteBatch spriteBatch;
+    private ShapeRenderer shapeRenderer;
+    private OrthographicCamera camera;
+    private FitViewport viewport;
+    private static final float VIEWPORT_WIDTH = 1920f;
+    private static final float VIEWPORT_HEIGHT = 1080f;
+
+    private static final float SPRITE_WIDTH = 180f;
+    private static final float SPRITE_HEIGHT = 120f;
+    private static final float SCALE = 1.8f;
+
     private float stateTime = 0f;
 
     private Animation<TextureRegion> idleAnimation;
@@ -49,76 +61,27 @@ public class PlayScreen implements Screen {
     private Animation<TextureRegion> downSlashEffectAnimation;
     private Animation<TextureRegion> slashEffectAnimation;
     private Animation<TextureRegion> dashEffectAnimation;
+    private Animation<TextureRegion> wallSlideAnimation;
+    private Animation<TextureRegion> wallJumpAnimation;
 
     private boolean runIntroPlayed = false;
     private boolean fallIntroPlayed = false;
-    private boolean isDoubleJumping = false;
-    private int attackType = 0;
-    private Vector2 dashEffectSpawnPos = new Vector2();
-    private float dashEffectFacing = 1f;
 
-    private static final float VIEWPORT_WIDTH = 1920f;
-    private static final float VIEWPORT_HEIGHT = 1080f;
-
-    private static final float CHAR_WIDTH = 50f;
-    private static final float CHAR_HEIGHT = 96f;
-    private static final float SPRITE_WIDTH = 180f;
-    private static final float SPRITE_HEIGHT = 120f;
-    private static final float SCALE = 1.8f;
-
-    private static final float MOVE_SPEED = 360f;
-    private static final float JUMP_VELOCITY = 1100f;
-    private static final float DASH_SPEED = 1200f;
-    private static final float DASH_DURATION = 0.2f;
-    private static final float DASH_COOLDOWN = 0.4f;
-    private static final float GRAVITY = -2200f;
-
-    private GameInputProcessor inputProcessor;
-    private boolean canDoubleJump = false;
-
-    private boolean isDashing = false;
-    private float dashTimer = 0f;
-    private float dashCooldownTimer = 0f;
-    private boolean canDash = true;
-    private float facingDirection = 1f;
-
-    private static final float ATTACK_DURATION = 0.25f;
-    private static final float ATTACK_COOLDOWN = 0.35f;
-    private static final float POGO_BOOST = 1100f;
-    private static final float KNOCKBACK_VELOCITY = 240f;
-
-    private boolean isAttacking = false;
-    private float attackTimer = 0f;
-    private float attackCooldownTimer = 0f;
-    private float knockbackTimer = 0f;
-
-    private List<Rectangle> breakableStatues;
-    private List<Rectangle> pogoSpikes;
-
-    private Rectangle activeWeaponHitbox = new Rectangle();
-
+    private TiledMap tiledMap;
+    private OrthogonalTiledMapRenderer renderer;
+    private float mapWidthPx;
+    private float mapHeightPx;
     private int[] backgroundLayers;
     private int[] hittableBackgroundLayers;
     private int[] mainLayers;
 
-    private TiledMap tiledMap;
-    private OrthogonalTiledMapRenderer renderer;
-
-    private OrthographicCamera camera;
-    private FitViewport viewport;
-
-    private Vector2 charPos;
-    private Vector2 velocity;
-    private boolean onGround;
-
     private List<Rectangle> solidRectangles;
+    private List<Rectangle> breakableStatues;
+    private List<Rectangle> pogoSpikes;
 
-    private ShapeRenderer shapeRenderer;
-
-    private final Save save;
-
-    private float mapWidthPx;
-    private float mapHeightPx;
+    private GameInputProcessor inputProcessor;
+    private PlayerModel playerModel;
+    private PlayerPhysicsController physicsController;
 
     public PlayScreen(Save save) {
         this.audioController = new AudioController();
@@ -131,10 +94,10 @@ public class PlayScreen implements Screen {
         AppModel.getInstance().getCurrentMusic().getPlayer().play();
 
         spriteBatch = new SpriteBatch();
+        shapeRenderer = new ShapeRenderer();
 
         tiledMap = new TmxMapLoader().load("map/tsx/guideRoom0.tmx");
         renderer = new OrthogonalTiledMapRenderer(tiledMap, 1f);
-
         int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
         int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
         int mapCols = tiledMap.getProperties().get("width", Integer.class);
@@ -143,76 +106,57 @@ public class PlayScreen implements Screen {
         mapHeightPx = mapRows * tileHeight;
 
         initAnimations();
-
-        int farBackgroundIdx = tiledMap.getLayers().getIndex("background");
-        int hittableBackgroundIdx = tiledMap.getLayers().getIndex("background_breakable");
-        int mainIdx = tiledMap.getLayers().getIndex("main");
-
-        backgroundLayers = new int[] {farBackgroundIdx};
-        hittableBackgroundLayers = new int[] {hittableBackgroundIdx};
-        mainLayers = new int[] {mainIdx};
-
-        breakableStatues = new ArrayList<>();
-        pogoSpikes = new ArrayList<>();
+        handleMapLayers();
 
         camera = new OrthographicCamera();
         viewport = new FitViewport(VIEWPORT_WIDTH, VIEWPORT_HEIGHT, camera);
         viewport.apply();
 
-        shapeRenderer = new ShapeRenderer();
-
         inputProcessor = new GameInputProcessor();
         Gdx.input.setInputProcessor(inputProcessor);
+    }
 
+    private void handleMapLayers() {
+        backgroundLayers = new int[] {tiledMap.getLayers().getIndex("background")};
+        hittableBackgroundLayers = new int[] {tiledMap.getLayers().getIndex("background_breakable")};
+        mainLayers = new int[] {tiledMap.getLayers().getIndex("main")};
+
+        breakableStatues = new ArrayList<>();
+        pogoSpikes = new ArrayList<>();
         solidRectangles = new ArrayList<>();
-        Vector2 spawn = null;
+        Vector2 spawnPoint = null;
 
         MapObjects objects = tiledMap.getLayers().get("logical").getObjects();
-
         for(MapObject object : objects) {
-            if (object.getName() != null && object.getName().equals("spawnPoint")) {
-                float tiledX = object.getProperties().get("x", Float.class);
-                float tiledY = object.getProperties().get("y", Float.class);
-                spawn = new Vector2(tiledX, tiledY);
+            if(object.getName() != null && object.getName().equals("spawnPoint")) {
+                spawnPoint = new Vector2(object.getProperties().get("x", Float.class),
+                    object.getProperties().get("y", Float.class));
             }
+            else if(object instanceof RectangleMapObject) {
+                Rectangle rectangle = ((RectangleMapObject) object).getRectangle();
+                Rectangle mapRectangle = new Rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
 
-            else if (object instanceof RectangleMapObject) {
-                RectangleMapObject rectangleObject = (RectangleMapObject) object;
-                Rectangle rectangle = rectangleObject.getRectangle();
-                Rectangle newRectangle = new Rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-
-                if (object.getProperties().containsKey("solid") &&
+                if(object.getProperties().containsKey("solid") &&
                     object.getProperties().get("solid", Boolean.class)) {
-
-                    solidRectangles.add(newRectangle);
+                    solidRectangles.add(mapRectangle);
                 }
-                else if (object.getProperties().containsKey("type")) {
+                else if(object.getProperties().containsKey("type")) {
                     if(object.getProperties().get("type", String.class).equals("statue")) {
-                        breakableStatues.add(newRectangle);
+                        breakableStatues.add(mapRectangle);
                     }
                     else {
-                        pogoSpikes.add(newRectangle);
+                        pogoSpikes.add(mapRectangle);
                     }
                 }
-
-                Gdx.app.log("DEBUG", "statues number: " + breakableStatues.size());
-                Gdx.app.log("DEBUG", "spikes number: " + pogoSpikes.size());
             }
         }
 
-        Gdx.app.log("PlayScreen", "Solid rectangles loaded: " + solidRectangles.size());
-        for (Rectangle r : solidRectangles) {
-            Gdx.app.log("PlayScreen", "  rect: x=" + r.x + " y=" + r.y + " w=" + r.width + " h=" + r.height);
-        }
-        Gdx.app.log("PlayScreen", "Spawn: " + spawn);
-
-        if (spawn == null) {
-            spawn = new Vector2(100, 200);
+        if(spawnPoint == null) {
+            spawnPoint = new Vector2(100, 200);
         }
 
-        charPos = new Vector2(spawn.x - CHAR_WIDTH / 2, spawn.y);
-        velocity = new Vector2(0, 0);
-        onGround = false;
+        playerModel = new PlayerModel(spawnPoint);
+        physicsController = new PlayerPhysicsController(playerModel);
     }
 
     private void initAnimations() {
@@ -238,6 +182,10 @@ public class PlayScreen implements Screen {
             0, 5, 0.04f);
         dashEffectAnimation = initAnimation("animations/effects/dash/Dash Effect_%03d.png",
             0, 7, 0.025f);
+        wallSlideAnimation = initAnimation("animations/wallSliding/Wall Slide_%03d.png",
+            0, 3, 0.1f);
+        wallJumpAnimation = initAnimation("animations/wallJump/Walljump_%03d.png", 0, 8,
+            0.05f);
     }
 
     private Animation<TextureRegion> initAnimation(String format, int start, int end, float frameDuration) {
@@ -258,15 +206,11 @@ public class PlayScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        dashCooldownTimer -= delta;
-        attackCooldownTimer -= delta;
-        knockbackTimer -= delta;
-
         handleInput(delta);
-        handlePhysic(delta);
+        physicsController.update(delta, solidRectangles, mapWidthPx);
 
-        float camX = charPos.x + CHAR_WIDTH / 2;
-        float camY = charPos.y + CHAR_HEIGHT / 2;
+        float camX = playerModel.getCharPos().x + PlayerModel.getCharWidth() / 2;
+        float camY = playerModel.getCharPos().y + PlayerModel.getCharHeight() / 2;
 
         camX = Math.max(VIEWPORT_WIDTH / 2, Math.min(camX, mapWidthPx - VIEWPORT_WIDTH / 2));
         camY = Math.max(VIEWPORT_HEIGHT / 2, Math.min(camY, mapHeightPx - VIEWPORT_HEIGHT / 2));
@@ -290,12 +234,13 @@ public class PlayScreen implements Screen {
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
 
         shapeRenderer.setColor(Color.GREEN);
-        shapeRenderer.rect(charPos.x, charPos.y, CHAR_WIDTH, CHAR_HEIGHT);
+        shapeRenderer.rect(playerModel.getCharPos().x, playerModel.getCharPos().y,
+            PlayerModel.getCharWidth(), PlayerModel.getCharHeight());
 
-        if (isAttacking) {
+        if (playerModel.isAttacking()) {
             shapeRenderer.setColor(Color.RED);
-            shapeRenderer.rect(activeWeaponHitbox.x, activeWeaponHitbox.y,
-                activeWeaponHitbox.width, activeWeaponHitbox.height);
+            shapeRenderer.rect(playerModel.getActiveWeaponHitbox().x, playerModel.getActiveWeaponHitbox().y,
+                playerModel.getActiveWeaponHitbox().width, playerModel.getActiveWeaponHitbox().height);
         }
 
         shapeRenderer.end();
@@ -306,19 +251,19 @@ public class PlayScreen implements Screen {
         TextureRegion effectFrame = null;
         TextureRegion dashEffectFrame = null;
 
-        if (isDashing) {
+        if (playerModel.isDashing()) {
             stateTime += delta;
             frame = dashAnimation.getKeyFrame(stateTime, true);
             dashEffectFrame = dashEffectAnimation.getKeyFrame(stateTime, false);
         }
-        else if (isAttacking) {
+        else if (playerModel.isAttacking()) {
             stateTime += delta;
 
-            if(attackType == 0) {
+            if(playerModel.getAttackType() == 0) {
                 frame = upSlashAnimation.getKeyFrame(stateTime, false);
                 effectFrame = upSlashEffectAnimation.getKeyFrame(stateTime, false);
             }
-            else if(attackType == 1) {
+            else if(playerModel.getAttackType() == 1) {
                 frame = downSlashAnimation.getKeyFrame(stateTime, false);
                 effectFrame = downSlashEffectAnimation.getKeyFrame(stateTime, false);
             }
@@ -328,15 +273,15 @@ public class PlayScreen implements Screen {
             }
 
             if(effectFrame != null) {
-                if (facingDirection > 0 && !effectFrame.isFlipX()) {
+                if (playerModel.getFacingDirection() > 0 && !effectFrame.isFlipX()) {
                     effectFrame.flip(true, false);
                 }
-                else if (facingDirection < 0 && effectFrame.isFlipX()) {
+                else if (playerModel.getFacingDirection() < 0 && effectFrame.isFlipX()) {
                     effectFrame.flip(true, false);
                 }
             }
         }
-        else if (onGround && velocity.x != 0) {
+        else if (playerModel.isOnGround() && playerModel.getVelocity().x != 0) {
             stateTime += delta;
             if(!runIntroPlayed) {
                 if(runIntroAnimation.isAnimationFinished(stateTime)) {
@@ -352,18 +297,31 @@ public class PlayScreen implements Screen {
                 frame = runLoopAnimation.getKeyFrame(stateTime, true);
             }
         }
-        else if (!onGround) {
+        else if (!playerModel.isOnGround()) {
             stateTime += delta;
             runIntroPlayed = false;
 
-            if(isDoubleJumping) {
-                frame = doubleJumpAnimation.getKeyFrame(stateTime, false);
-                if(velocity.y < 0) {
-                    isDoubleJumping = false;
+            if(playerModel.isWallSliding()) {
+                frame = wallSlideAnimation.getKeyFrame(stateTime, true);
+                playerModel.setDoubleJumping(false);
+                playerModel.setWallJumping(false);
+                fallIntroPlayed = false;
+            }
+            else if(playerModel.isWallJumping()) {
+                frame = wallJumpAnimation.getKeyFrame(stateTime, false);
+                if(playerModel.getVelocity().y < 0) {
+                    playerModel.setWallJumping(false);
                     fallIntroPlayed = false;
                 }
             }
-            else if(velocity.y > 0) {
+            else if(playerModel.isDoubleJumping()) {
+                frame = doubleJumpAnimation.getKeyFrame(stateTime, false);
+                if(playerModel.getVelocity().y < 0) {
+                    playerModel.setDoubleJumping(false);
+                    fallIntroPlayed = false;
+                }
+            }
+            else if(playerModel.getVelocity().y > 0) {
                 frame = jumpAnimation.getKeyFrame(stateTime, true);
                 fallIntroPlayed = false;
             }
@@ -389,56 +347,57 @@ public class PlayScreen implements Screen {
             runIntroPlayed = false;
         }
 
-        if (facingDirection > 0 && !frame.isFlipX()) {
+        if (playerModel.getFacingDirection() > 0 && !frame.isFlipX()) {
             frame.flip(true, false);
         }
-        else if (facingDirection < 0 && frame.isFlipX()) {
+        else if (playerModel.getFacingDirection() < 0 && frame.isFlipX()) {
             frame.flip(true, false);
         }
 
         float visualWidth = SPRITE_WIDTH * SCALE;
         float visualHeight = SPRITE_HEIGHT * SCALE;
-        float renderX = charPos.x - (visualWidth - CHAR_WIDTH) / 2;
+        float renderX = playerModel.getCharPos().x - (visualWidth - PlayerModel.getCharWidth()) / 2;
 
         float hitboxOffset = 14f;
-        float renderY = charPos.y - hitboxOffset;
+        float renderY = playerModel.getCharPos().y - hitboxOffset;
 
         spriteBatch.draw(frame, renderX, renderY, visualWidth, visualHeight);
 
-        if(isDashing && dashEffectFrame != null) {
-            if(dashEffectFacing < 0 && !dashEffectFrame.isFlipX()) {
+        if(playerModel.isDashing() && dashEffectFrame != null) {
+            if(playerModel.getDashEffectFacing() < 0 && !dashEffectFrame.isFlipX()) {
                 dashEffectFrame.flip(true, false);
             }
-            else if(dashEffectFacing > 0 && dashEffectFrame.isFlipX()) {
+            else if(playerModel.getDashEffectFacing() > 0 && dashEffectFrame.isFlipX()) {
                 dashEffectFrame.flip(true, false);
             }
 
-            float effectRenderX = dashEffectSpawnPos.x - (visualWidth - CHAR_WIDTH) / 2 - 100 * facingDirection;
-            float effectRenderY = dashEffectSpawnPos.y - hitboxOffset - 40;
+            float effectRenderX = playerModel.getDashEffectSpawnPos().x - (visualWidth - PlayerModel.getCharWidth()) / 2
+                - 100 * playerModel.getFacingDirection();
+            float effectRenderY = playerModel.getDashEffectSpawnPos().y - hitboxOffset - 40;
 
             spriteBatch.draw(dashEffectFrame, effectRenderX, effectRenderY, visualWidth, visualHeight);
         }
 
-        if(isAttacking && effectFrame != null) {
+        if(playerModel.isAttacking() && effectFrame != null) {
             float fxX = renderX;
             float fxY = renderY;
             float effectWidth = visualWidth;
             float effectHeight = visualHeight;
-            if (attackType == 0) {
-                fxX = charPos.x - 60;
-                fxY = charPos.y;
+            if (playerModel.getAttackType() == 0) {
+                fxX = playerModel.getCharPos().x - 60;
+                fxY = playerModel.getCharPos().y;
                 effectWidth = 150;
                 effectHeight = 300;
             }
-            else if (attackType == 1) {
-                fxX = charPos.x - 60;
-                fxY = charPos.y - 150;
+            else if (playerModel.getAttackType() == 1) {
+                fxX = playerModel.getCharPos().x - 60;
+                fxY = playerModel.getCharPos().y - 150;
                 effectWidth = 150;
                 effectHeight = 300;
             }
             else {
-                fxX = charPos.x - 400;
-                fxY = charPos.y - 50;
+                fxX = playerModel.getCharPos().x - 380;
+                fxY = playerModel.getCharPos().y - 50;
                 effectWidth = 800;
                 effectHeight = 300;
             }
@@ -448,91 +407,119 @@ public class PlayScreen implements Screen {
     }
 
     private void handleInput(float delta) {
-        if(isDashing)
+        if(playerModel.isDashing())
             return;
 
-        if(knockbackTimer <= 0) {
-            velocity.x = 0;
+        playerModel.setWallSliding(!playerModel.isOnGround() && playerModel.getVelocity().y < 0 &&
+            ((playerModel.isTouchingLeftWall() && inputProcessor.isMoveLeft()) ||
+                (playerModel.isTouchingRightWall() && inputProcessor.isMoveRight())));
+
+        if(playerModel.isWallSliding()) {
+            if(playerModel.isTouchingLeftWall())
+                playerModel.setFacingDirection(-1);
+            else if(playerModel.isTouchingRightWall())
+                playerModel.setFacingDirection(1);
+        }
+
+        if(playerModel.getKnockbackTimer() <= 0) {
+            playerModel.getVelocity().x = 0;
             if(inputProcessor.isMoveLeft()) {
-                velocity.x -= MOVE_SPEED;
-                facingDirection = -1;
+                playerModel.setVelocityX(playerModel.getVelocity().x - PlayerModel.getMoveSpeed());
+                playerModel.setFacingDirection(-1);
             }
             if(inputProcessor.isMoveRight()) {
-                velocity.x += MOVE_SPEED;
-                facingDirection = 1;
+                playerModel.setVelocityX(playerModel.getVelocity().x + PlayerModel.getMoveSpeed());
+                playerModel.setFacingDirection(1);
             }
         }
 
         if(inputProcessor.isJump()) {
-            if(onGround) {
-                velocity.y = JUMP_VELOCITY;
-                onGround = false;
-                canDoubleJump = true;
+            if(playerModel.isOnGround()) {
+                playerModel.setVelocityY(PlayerModel.getJumpVelocity());
+                playerModel.setOnGround(false);
+                playerModel.setCanDoubleJump(true);
                 stateTime = 0;
                 fallIntroPlayed = false;
-                isDoubleJumping = false;
+                playerModel.setDoubleJumping(false);
             }
-            else if(canDoubleJump) {
-                velocity.y = JUMP_VELOCITY;
-                canDoubleJump = false;
+            else if(playerModel.isTouchingLeftWall() || playerModel.isTouchingRightWall()) {
+                playerModel.setVelocityY(PlayerModel.getJumpVelocity() * 0.95f);
+                if(playerModel.isTouchingLeftWall()) {
+                    playerModel.setVelocityX(PlayerModel.getWallJumpVelocity());
+                    playerModel.setFacingDirection(1);
+                }
+                else {
+                    playerModel.setVelocityX(-PlayerModel.getWallJumpVelocity());
+                    playerModel.setFacingDirection(-1);
+                }
+
+                playerModel.setKnockbackTimer(0.15f);
+                playerModel.setCanDoubleJump(true);
+                playerModel.setCanDash(true);
+                playerModel.setDoubleJumping(false);
+                playerModel.setWallJumping(true);
+                stateTime = 0;
+            }
+            else if(playerModel.isCanDoubleJump()) {
+                playerModel.setVelocityY(PlayerModel.getJumpVelocity());
+                playerModel.setCanDoubleJump(false);
                 stateTime = 0;
                 fallIntroPlayed = false;
-                isDoubleJumping = true;
+                playerModel.setDoubleJumping(true);
             }
         }
 
-        if(inputProcessor.isDash() && canDash && dashCooldownTimer <= 0) {
-            isDashing = true;
-            dashTimer = DASH_DURATION;
-            dashCooldownTimer = DASH_COOLDOWN;
-            canDash = false;
+        if(inputProcessor.isDash() && playerModel.isCanDash() && playerModel.getDashCooldownTimer() <= 0) {
+            playerModel.setDashing(true);
+            playerModel.setDashTimer(PlayerModel.getDashDuration());
+            playerModel.setDashCooldownTimer(PlayerModel.getDashCooldown());
+            playerModel.setCanDash(false);
 
-            velocity.x = facingDirection * DASH_SPEED;
-            velocity.y = 0;
+            playerModel.setVelocityX(playerModel.getFacingDirection() * PlayerModel.getDashSpeed());
+            playerModel.setVelocityY(0);
+
             stateTime = 0;
 
-            dashEffectSpawnPos.set(charPos.x, charPos.y);
-            dashEffectFacing = facingDirection;
+            playerModel.setDashEffectSpawnPos(new Vector2(playerModel.getCharPos().x, playerModel.getCharPos().y));
+            playerModel.setDashEffectFacing(playerModel.getFacingDirection());
         }
 
-        if(isAttacking) {
-            attackTimer -= delta;
-            if (attackTimer <= 0)
-                isAttacking = false;
-        }
-
-        if(inputProcessor.isAttack() && attackCooldownTimer <= 0) {
+        if(inputProcessor.isAttack() && playerModel.getAttackCooldownTimer() <= 0) {
             executeWeaponSwing();
         }
     }
 
     private void executeWeaponSwing() {
-        isAttacking = true;
-        attackTimer = ATTACK_DURATION;
-        attackCooldownTimer = ATTACK_COOLDOWN;
+        playerModel.setAttacking(true);
+        playerModel.setAttackTimer(PlayerModel.getAttackDuration());
+        playerModel.setAttackCooldownTimer(PlayerModel.getAttackCooldown());
         stateTime = 0;
 
         if(inputProcessor.isMoveUp()) {
-            attackType = 0;
-            activeWeaponHitbox.set(charPos.x - 45, charPos.y - 70 + CHAR_HEIGHT, CHAR_WIDTH + 80,
-                250);
-            handleAttackCollisions(activeWeaponHitbox, 0);
+            playerModel.setAttackType(0);
+            playerModel.setActiveWeaponHitbox(new Rectangle(playerModel.getCharPos().x - 45,
+                playerModel.getCharPos().y - 70 + PlayerModel.getCharHeight(),
+                PlayerModel.getCharWidth() + 80, 250));
+            handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 0);
         }
-        else if(inputProcessor.isMoveDown() && !onGround) {
-            attackType = 1;
-            activeWeaponHitbox.set(charPos.x - 45, charPos.y - 130, CHAR_WIDTH + 80, 250);
-            handleAttackCollisions(activeWeaponHitbox, 1);
+        else if(inputProcessor.isMoveDown() && !playerModel.isOnGround()) {
+            playerModel.setAttackType(1);
+            playerModel.setActiveWeaponHitbox(new Rectangle(playerModel.getCharPos().x - 45,
+                playerModel.getCharPos().y - 130, PlayerModel.getCharWidth() + 80, 250));
+            handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 1);
         }
         else {
-            attackType = 2;
-            if(facingDirection > 0) {
-                activeWeaponHitbox.set(charPos.x + CHAR_WIDTH - 50, charPos.y - 10, 260,
-                    CHAR_HEIGHT + 40);
+            playerModel.setAttackType(2);
+            if(playerModel.getFacingDirection() > 0) {
+                playerModel.setActiveWeaponHitbox(new Rectangle(
+                    playerModel.getCharPos().x + PlayerModel.getCharWidth() - 50, playerModel.getCharPos().y - 10,
+                    260, PlayerModel.getCharHeight() + 40));
             }
             else {
-                activeWeaponHitbox.set(charPos.x - 120, charPos.y - 10, 120, CHAR_HEIGHT + 20);
+                playerModel.setActiveWeaponHitbox(new Rectangle(playerModel.getCharPos().x - 210,
+                    playerModel.getCharPos().y - 10, 260, PlayerModel.getCharHeight() + 40));
             }
-            handleAttackCollisions(activeWeaponHitbox, 2);
+            handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 2);
         }
     }
 
@@ -542,7 +529,7 @@ public class PlayScreen implements Screen {
             if(weaponHitbox.overlaps(statue)) {
                 breakableStatues.remove(i);
                 Gdx.app.log("Combat", "Hit a statue");
-                handleKnockback(attackDirection);
+                physicsController.handleKnockback(attackDirection);
                 return;
             }
         }
@@ -552,112 +539,17 @@ public class PlayScreen implements Screen {
                 if(attackDirection == 1) {
                     Gdx.app.log("Combat", "Hit spikes");
 
-                    velocity.y = POGO_BOOST;
-                    onGround = false;
+                    playerModel.setVelocityY(PlayerModel.getPogoBoost());
+                    playerModel.setOnGround(false);
 
-                    canDoubleJump = true;
-                    canDash = true;
+                    playerModel.setCanDoubleJump(true);
+                    playerModel.setCanDash(true);
                 }
                 else {
-                    handleKnockback(attackDirection);
+                    physicsController.handleKnockback(attackDirection);
                 }
 
                 return;
-            }
-        }
-    }
-
-    private void handleKnockback(int attackDirection) {
-        if(attackDirection == 1) {
-            velocity.y = POGO_BOOST / 1.5f;
-        }
-        else if(attackDirection == 0) {
-            velocity.y = -150;
-        }
-        else {
-            knockbackTimer = 0.12f;
-            velocity.x = -facingDirection * KNOCKBACK_VELOCITY;
-        }
-    }
-
-    private void handlePhysic(float delta) {
-        if(isDashing) {
-            dashTimer -= delta;
-            if(dashTimer <= 0) {
-                isDashing = false;
-                velocity.x = 0;
-            }
-        }
-        else {
-            if(!onGround) {
-                velocity.y += GRAVITY * delta;
-            }
-            else {
-                velocity.y = 0;
-            }
-        }
-
-        charPos.x += velocity.x * delta;
-        handleCollisionsX();
-
-        charPos.y += velocity.y * delta;
-        handleCollisionsY();
-
-        charPos.x = Math.max(0, Math.min(charPos.x, mapWidthPx - CHAR_WIDTH));
-        charPos.y = Math.max(0, charPos.y);
-
-        onGround = checkInOnGround();
-
-        if(onGround) {
-            canDash = true;
-            isDoubleJumping = false;
-        }
-    }
-
-    private boolean checkInOnGround() {
-        Rectangle touchGround = new Rectangle(charPos.x, charPos.y - 1f, CHAR_WIDTH, 1f);
-
-        for (Rectangle rectangle : solidRectangles) {
-            if (touchGround.overlaps(rectangle)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private Rectangle charRectangle() {
-        return new Rectangle(charPos.x, charPos.y, CHAR_WIDTH, CHAR_HEIGHT);
-    }
-
-    private void handleCollisionsX() {
-        Rectangle charRectangle = charRectangle();
-        for (Rectangle rectangle : solidRectangles) {
-            if (charRectangle.overlaps(rectangle)) {
-                if(velocity.x > 0) {
-                    charPos.x = rectangle.x - CHAR_WIDTH;
-                }
-                else if (velocity.x < 0) {
-                    charPos.x = rectangle.x + rectangle.width;
-                }
-                velocity.x = 0;
-                charRectangle = charRectangle();
-            }
-        }
-    }
-
-    private void handleCollisionsY() {
-        Rectangle charRectangle = charRectangle();
-
-        for (Rectangle rectangle : solidRectangles) {
-            if (charRectangle.overlaps(rectangle)) {
-                if(velocity.y > 0) {
-                    charPos.y = rectangle.y - CHAR_HEIGHT;
-                }
-                else if (velocity.y < 0) {
-                    charPos.y = rectangle.y + rectangle.height;
-                }
-                velocity.y = 0;
-                charRectangle = charRectangle();
             }
         }
     }
