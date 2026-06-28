@@ -1,7 +1,12 @@
 package io.github.hollow.Controllers;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
 import io.github.hollow.models.PlayerModel;
+import io.github.hollow.models.Save;
+import io.github.hollow.models.enums.Entrance;
+import io.github.hollow.ui.UiManager;
+import io.github.hollow.views.PlayScreen;
 
 import java.util.List;
 
@@ -16,12 +21,21 @@ public class PlayerPhysicsController {
         model.setDashCooldownTimer(model.getDashCooldownTimer() - delta);
         model.setAttackCooldownTimer(model.getAttackCooldownTimer() - delta);
         model.setKnockbackTimer(model.getKnockbackTimer() - delta);
+        model.setInvulnerabilityTimer(model.getInvulnerabilityTimer() - delta);
+
+        if(model.isHealing() && (!model.isOnGround() || model.getKnockbackTimer() > 0)) {
+            interruptHealing();
+        }
 
         if(model.isAttacking()) {
             model.setAttackTimer(model.getAttackTimer() - delta);
             if(model.getAttackTimer() <= 0) {
                 model.setAttacking(false);
             }
+        }
+
+        if(model.isHealing()) {
+            model.setVelocityX(0);
         }
 
         if(model.isDashing()) {
@@ -60,6 +74,51 @@ public class PlayerPhysicsController {
             model.setDoubleJumping(false);
             model.setWallJumping(false);
         }
+    }
+
+    public void checkHazardCollisions(List<Rectangle> spikes) {
+        for(Rectangle spike : spikes) {
+            if(model.getBounds().overlaps(spike)) {
+                takeDamage(1, spike.x + spike.width / 2);
+
+                model.setCharPosX(model.getLastSafePoint().x);
+                model.setCharPosY(model.getLastSafePoint().y);
+
+                model.setVelocityX(0);
+                model.setVelocityY(0);
+
+                return;
+            }
+        }
+    }
+
+    public void takeDamage(int damage, float hazard) {
+        if(model.getInvulnerabilityTimer() > 0 || model.getHealth() <= 0)
+            return;
+
+        model.setHealth(model.getHealth() - damage);
+        model.setInvulnerabilityTimer(PlayerModel.getInvulnerabilityDuration());
+        interruptHealing();
+
+        model.setKnockbackTimer(0.2f);
+        float knockbackDirection;
+        if(model.getCharPos().x + PlayerModel.getCharWidth() / 2f > hazard)
+            knockbackDirection = 1;
+        else
+            knockbackDirection = -1;
+        model.setVelocityX(knockbackDirection * PlayerModel.getKnockbackVelocity() * 1.5f);
+        model.setVelocityY(400);
+        model.setDashing(false);
+    }
+
+    public void rewardSoul() {
+        Gdx.app.log("FUCK", "TEST: " + (model.getSoul() + PlayerModel.getSoulPerHit()));
+        model.setSoul(model.getSoul() + PlayerModel.getSoulPerHit());
+    }
+
+    public void interruptHealing() {
+        model.setHealing(false);
+        model.setHealingTimer(0);
     }
 
     private void handleCollisionsX(List<Rectangle> solidRectangles) {
@@ -139,4 +198,6 @@ public class PlayerPhysicsController {
             model.setVelocityX(-model.getFacingDirection() * PlayerModel.getKnockbackVelocity());
         }
     }
+
+
 }

@@ -18,12 +18,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.hollow.Controllers.AudioController;
 import io.github.hollow.Controllers.LanguageController;
 import io.github.hollow.Controllers.StartGameController;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.Save;
 import io.github.hollow.models.StartMenuModel;
+import io.github.hollow.models.enums.Music;
 import io.github.hollow.ui.MenuPointer;
 import io.github.hollow.ui.TopMenuDivider;
 import io.github.hollow.ui.UiManager;
@@ -31,7 +31,6 @@ import io.github.hollow.ui.UiManager;
 public class StartGameScreen implements Screen {
     private final StartMenuModel model;
     private final StartGameController controller;
-    private final AudioController audioController;
     private final LanguageController languageController;
 
     private Texture blankTexture;
@@ -57,12 +56,12 @@ public class StartGameScreen implements Screen {
         model = new StartMenuModel(AppModel.getInstance().getSaves());
         controller = new StartGameController(model);
         languageController = new LanguageController();
-        audioController = new AudioController();
     }
 
     @Override
     public void show() {
-        audioController.run();
+        AppModel.getInstance().setCurrentMusic(Music.MAIN_MENU_MUSIC);
+        AppModel.getInstance().getCurrentMusic().getPlayer().run();
 
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);

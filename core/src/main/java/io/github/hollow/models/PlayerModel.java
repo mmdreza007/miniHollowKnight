@@ -4,6 +4,20 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 public class PlayerModel {
+    private static final int MAX_HEALTH = 5;
+    private static final int MAX_SOUL = 99;
+    private static final int SOUL_PER_HIT = 11;
+    private static final int SOUL_PER_CAST = 33;
+    private static final float HEAL_DURATION = 1.0f;
+    private static final float INVULNERABILITY_DURATION = 0.5f;
+
+    private int health = MAX_HEALTH;
+    private int soul = 0;
+
+    private boolean isHealing = false;
+    private float healingTimer = 0f;
+    private float invulnerabilityTimer = 0f;
+
     private static final float CHAR_WIDTH = 50f;
     private static final float CHAR_HEIGHT = 96f;
 
@@ -47,11 +61,42 @@ public class PlayerModel {
     private float knockbackTimer = 0f;
     private int attackType = 0;
 
+    private Vector2 lastSafePoint = new Vector2();
+
     public PlayerModel(Vector2 spawnPoint) {
         this.charPos = new Vector2(spawnPoint.x - CHAR_WIDTH / 2, spawnPoint.y);
         this.velocity = new Vector2(0, 0);
         this.dashEffectSpawnPos = new Vector2();
         this.activeWeaponHitbox = new Rectangle();
+    }
+
+    public PlayerModel(Vector2 spawnPoint, PlayerModel playerModel) {
+        this.charPos = new Vector2(spawnPoint.x - CHAR_WIDTH / 2, spawnPoint.y);
+        this.velocity = new Vector2(0, 0);
+        this.dashEffectSpawnPos = new Vector2();
+        this.activeWeaponHitbox = new Rectangle();
+        this.health = playerModel.getHealth();
+        this.soul = playerModel.getSoul();
+    }
+
+    public static int getMaxHealth() {
+        return MAX_HEALTH;
+    }
+
+    public static int getSoulPerHit() {
+        return SOUL_PER_HIT;
+    }
+
+    public static int getSoulPerCast() {
+        return SOUL_PER_CAST;
+    }
+
+    public static float getHealDuration() {
+        return HEAL_DURATION;
+    }
+
+    public static float getInvulnerabilityDuration() {
+        return INVULNERABILITY_DURATION;
     }
 
     public static float getCharWidth() {
@@ -296,5 +341,53 @@ public class PlayerModel {
 
     public void setAttackType(int attackType) {
         this.attackType = attackType;
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public void setHealth(int health) {
+        this.health = Math.max(0, Math.min(health, MAX_HEALTH));
+    }
+
+    public int getSoul() {
+        return soul;
+    }
+
+    public void setSoul(int soul) {
+        this.soul = Math.max(0, Math.min(soul, MAX_SOUL));
+    }
+
+    public boolean isHealing() {
+        return isHealing;
+    }
+
+    public void setHealing(boolean healing) {
+        isHealing = healing;
+    }
+
+    public float getHealingTimer() {
+        return healingTimer;
+    }
+
+    public void setHealingTimer(float healingTimer) {
+        this.healingTimer = healingTimer;
+    }
+
+    public float getInvulnerabilityTimer() {
+        return invulnerabilityTimer;
+    }
+
+    public void setInvulnerabilityTimer(float invulnerabilityTimer) {
+        this.invulnerabilityTimer = invulnerabilityTimer;
+    }
+
+    public Vector2 getLastSafePoint() {
+        return lastSafePoint;
+    }
+
+    public void setLastSafePoint(Vector2 lastSafePoint) {
+        this.lastSafePoint.set(lastSafePoint.x, lastSafePoint.y);
     }
 }

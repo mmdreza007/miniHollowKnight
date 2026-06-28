@@ -1,6 +1,7 @@
 package io.github.hollow.Controllers;
 
 import com.badlogic.gdx.audio.Music;
+import io.github.hollow.models.AppModel;
 
 public class AudioPlayer {
     private final Music music;
@@ -31,9 +32,15 @@ public class AudioPlayer {
             music.setVolume(value);
     }
 
-    public void play() {
+    public void run() {
+        float masterVolume = AppModel.getInstance().getMasterVolume();
+
+        if(sfx)
+            music.setVolume(AppModel.getInstance().getSoundVolume() * masterVolume);
+        else
+            music.setVolume(AppModel.getInstance().getMusicVolume() * masterVolume);
+
         music.play();
-        playing = true;
     }
 
     public void pause() {

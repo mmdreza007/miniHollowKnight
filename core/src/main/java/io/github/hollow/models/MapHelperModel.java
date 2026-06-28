@@ -1,0 +1,103 @@
+package io.github.hollow.models;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.MapObjects;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import io.github.hollow.Controllers.PlayerPhysicsController;
+import io.github.hollow.models.enums.BreakableWall;
+import io.github.hollow.models.enums.Entrance;
+import io.github.hollow.ui.UiManager;
+import io.github.hollow.views.PlayScreen;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MapHelperModel {
+    private List<Rectangle> breakableWallsRectangles;
+    private List<BreakableWall> breakableWalls;
+    private List<Rectangle> entrancesRectangles;
+    private List<Entrance> entrances;
+    private List<Rectangle> solidRectangles;
+    private List<Rectangle> pogoSpikes;
+    private Vector2 spawnPoint;
+
+    public MapHelperModel(TiledMap tiledMap, String spawnPointName) {
+        entrancesRectangles = new ArrayList<>();
+        entrances = new ArrayList<>();
+        pogoSpikes = new ArrayList<>();
+        solidRectangles = new ArrayList<>();
+        breakableWallsRectangles = new ArrayList<>();
+        breakableWalls = new ArrayList<>();
+        spawnPoint = null;
+
+        MapObjects objects = tiledMap.getLayers().get("logical").getObjects();
+        for(MapObject object : objects) {
+            if(object.getName() != null && object.getName().equals(spawnPointName)) {
+                spawnPoint = new Vector2(object.getProperties().get("x", Float.class),
+                    object.getProperties().get("y", Float.class));
+            }
+            else if(object instanceof RectangleMapObject) {
+                Rectangle rectangle = ((RectangleMapObject) object).getRectangle();
+                Rectangle mapRectangle = new Rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
+
+                if(object.getProperties().containsKey("entrance") &&
+                    object.getProperties().get("entrance", Boolean.class)) {
+                    entrancesRectangles.add(mapRectangle);
+                    entrances.add(Entrance.getEntranceByName(object.getName()));
+                    Gdx.app.log("INFO", "the name of entrance is: " + object.getName());
+                }
+                if(object.getProperties().containsKey("solid") &&
+                    object.getProperties().get("solid", Boolean.class)) {
+                    solidRectangles.add(mapRectangle);
+                }
+                else if(object.getProperties().containsKey("type")) {
+                    if(object.getProperties().get("type", String.class).equals("spike")) {
+                        pogoSpikes.add(mapRectangle);
+                    }
+                    else if(object.getProperties().get("type", String.class).equals("breakableWall")) {
+                        breakableWallsRectangles.add(mapRectangle);
+                        breakableWalls.add(BreakableWall.getBreakableWallWith(object.getName()));
+                    }
+                }
+            }
+        }
+
+        Gdx.app.log("INFO", "the number of entrances " + entrancesRectangles.size());
+
+        if(spawnPoint == null) {
+            spawnPoint = new Vector2(100, 200);
+        }
+    }
+
+    public Vector2 getSpawnPoint() {
+        return spawnPoint;
+    }
+
+    public List<Rectangle> getEntrancesRectangles() {
+        return entrancesRectangles;
+    }
+
+    public List<Entrance> getEntrances() {
+        return entrances;
+    }
+
+    public List<Rectangle> getSolidRectangles() {
+        return solidRectangles;
+    }
+
+    public List<Rectangle> getPogoSpikes() {
+        return pogoSpikes;
+    }
+
+    public List<Rectangle> getBreakableWallsRectangles() {
+        return breakableWallsRectangles;
+    }
+
+    public List<BreakableWall> getBreakableWalls() {
+        return breakableWalls;
+    }
+}

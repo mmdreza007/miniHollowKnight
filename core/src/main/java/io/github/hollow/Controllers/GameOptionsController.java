@@ -2,10 +2,8 @@ package io.github.hollow.Controllers;
 
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
-import io.github.hollow.models.enums.Languages;
+import io.github.hollow.models.enums.Language;
 import io.github.hollow.ui.UiManager;
-import io.github.hollow.views.KeyboardOptionScreen;
-import io.github.hollow.views.MainMenuScreen;
 import io.github.hollow.views.OptionsMenuScreen;
 
 public class GameOptionsController {
@@ -28,7 +26,7 @@ public class GameOptionsController {
                 AppModel.getInstance().setShowAchievement(!AppModel.getInstance().isShowAchievement());
                 break;
             case 2:
-                AppModel.getInstance().setCurrentLanguage(Languages.ENGLISH);
+                AppModel.getInstance().setCurrentLanguage(Language.ENGLISH);
                 AppModel.getInstance().setShowAchievement(true);
                 break;
             case 3:

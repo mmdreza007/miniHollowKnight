@@ -2,16 +2,12 @@ package io.github.hollow.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.MapObjects;
-import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
@@ -19,30 +15,36 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import io.github.hollow.Controllers.AudioController;
 import io.github.hollow.Controllers.GameInputProcessor;
+import io.github.hollow.Controllers.PlayController;
 import io.github.hollow.Controllers.PlayerPhysicsController;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.PlayerModel;
 import io.github.hollow.models.Save;
-
-import java.util.ArrayList;
-import java.util.List;
+import io.github.hollow.models.enums.Room;
 
 public class PlayScreen implements Screen {
-    private final AudioController audioController;
     private final Save save;
+    private final Room room;
+    private final String spawnPointName;
 
     private SpriteBatch spriteBatch;
     private ShapeRenderer shapeRenderer;
+
     private OrthographicCamera camera;
     private FitViewport viewport;
+
+    private OrthographicCamera uiCamera;
+    private FitViewport uiViewport;
+
     private static final float VIEWPORT_WIDTH = 1920f;
     private static final float VIEWPORT_HEIGHT = 1080f;
 
     private static final float SPRITE_WIDTH = 180f;
     private static final float SPRITE_HEIGHT = 120f;
     private static final float SCALE = 1.8f;
+
+    private HeadsUpDisplay hud;
 
     private float stateTime = 0f;
 
@@ -63,40 +65,52 @@ public class PlayScreen implements Screen {
     private Animation<TextureRegion> dashEffectAnimation;
     private Animation<TextureRegion> wallSlideAnimation;
     private Animation<TextureRegion> wallJumpAnimation;
+    private Animation<TextureRegion> focusStartAnimation;
+    private Animation<TextureRegion> focusLoopAnimation;
+    private Animation<TextureRegion> focusGetAnimation;
+    private Animation<TextureRegion> focusEndAnimation;
 
     private boolean runIntroPlayed = false;
     private boolean fallIntroPlayed = false;
+    private boolean focusIntroPlayed = false;
+    private boolean focusGetPlayed = false;
+    private boolean focusEndPlayed = false;
 
     private TiledMap tiledMap;
     private OrthogonalTiledMapRenderer renderer;
     private float mapWidthPx;
     private float mapHeightPx;
     private int[] backgroundLayers;
-    private int[] hittableBackgroundLayers;
+    private int[] closeBackgroundLayers;
     private int[] mainLayers;
-
-    private List<Rectangle> solidRectangles;
-    private List<Rectangle> breakableStatues;
-    private List<Rectangle> pogoSpikes;
 
     private GameInputProcessor inputProcessor;
     private PlayerModel playerModel;
     private PlayerPhysicsController physicsController;
+    private PlayController playController;
 
-    public PlayScreen(Save save) {
-        this.audioController = new AudioController();
+    public PlayScreen(Save save, Room room, String spawnPointName) {
         this.save = save;
+        this.room = room;
+        this.spawnPointName = spawnPointName;
+    }
+
+    public PlayScreen(Save save, Room room, String spawnPointName, PlayerModel playerModel) {
+        this.save = save;
+        this.room = room;
+        this.spawnPointName = spawnPointName;
+        this.playerModel = playerModel;
     }
 
     @Override
     public void show() {
-        AppModel.getInstance().setCurrentMusic(save.getLastBench().getBiome().getMusic());
-        AppModel.getInstance().getCurrentMusic().getPlayer().play();
+        AppModel.getInstance().setCurrentMusic(room.getBiome().getMusic());
+        AppModel.getInstance().getCurrentMusic().getPlayer().run();
 
         spriteBatch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
 
-        tiledMap = new TmxMapLoader().load("map/tsx/guideRoom0.tmx");
+        tiledMap = new TmxMapLoader().load(room.getTiledMapPath());
         renderer = new OrthogonalTiledMapRenderer(tiledMap, 1f);
         int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
         int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
@@ -105,58 +119,37 @@ public class PlayScreen implements Screen {
         mapWidthPx = mapCols * tileWidth;
         mapHeightPx = mapRows * tileHeight;
 
+        playController = new PlayController(tiledMap, spawnPointName);
+
+        hud = new HeadsUpDisplay();
+
         initAnimations();
-        handleMapLayers();
+
+        backgroundLayers = new int[] {tiledMap.getLayers().getIndex("background")};
+        closeBackgroundLayers = new int[] {tiledMap.getLayers().getIndex("closeBackground")};
+        mainLayers = new int[] {tiledMap.getLayers().getIndex("main")};
+
+        if(playerModel == null) {
+            playerModel = new PlayerModel(playController.getSpawnPoint());
+        }
+        else {
+            playerModel = new PlayerModel(playController.getSpawnPoint(), playerModel);
+        }
+        physicsController = new PlayerPhysicsController(playerModel);
 
         camera = new OrthographicCamera();
         viewport = new FitViewport(VIEWPORT_WIDTH, VIEWPORT_HEIGHT, camera);
         viewport.apply();
 
+        uiCamera = new OrthographicCamera();
+        uiViewport = new FitViewport(VIEWPORT_WIDTH, VIEWPORT_HEIGHT, uiCamera);
+        uiViewport.apply();
+
+        uiCamera.position.set(VIEWPORT_WIDTH / 2, VIEWPORT_HEIGHT / 2, 0);
+        uiCamera.update();
+
         inputProcessor = new GameInputProcessor();
         Gdx.input.setInputProcessor(inputProcessor);
-    }
-
-    private void handleMapLayers() {
-        backgroundLayers = new int[] {tiledMap.getLayers().getIndex("background")};
-        hittableBackgroundLayers = new int[] {tiledMap.getLayers().getIndex("background_breakable")};
-        mainLayers = new int[] {tiledMap.getLayers().getIndex("main")};
-
-        breakableStatues = new ArrayList<>();
-        pogoSpikes = new ArrayList<>();
-        solidRectangles = new ArrayList<>();
-        Vector2 spawnPoint = null;
-
-        MapObjects objects = tiledMap.getLayers().get("logical").getObjects();
-        for(MapObject object : objects) {
-            if(object.getName() != null && object.getName().equals("spawnPoint")) {
-                spawnPoint = new Vector2(object.getProperties().get("x", Float.class),
-                    object.getProperties().get("y", Float.class));
-            }
-            else if(object instanceof RectangleMapObject) {
-                Rectangle rectangle = ((RectangleMapObject) object).getRectangle();
-                Rectangle mapRectangle = new Rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-
-                if(object.getProperties().containsKey("solid") &&
-                    object.getProperties().get("solid", Boolean.class)) {
-                    solidRectangles.add(mapRectangle);
-                }
-                else if(object.getProperties().containsKey("type")) {
-                    if(object.getProperties().get("type", String.class).equals("statue")) {
-                        breakableStatues.add(mapRectangle);
-                    }
-                    else {
-                        pogoSpikes.add(mapRectangle);
-                    }
-                }
-            }
-        }
-
-        if(spawnPoint == null) {
-            spawnPoint = new Vector2(100, 200);
-        }
-
-        playerModel = new PlayerModel(spawnPoint);
-        physicsController = new PlayerPhysicsController(playerModel);
     }
 
     private void initAnimations() {
@@ -186,6 +179,14 @@ public class PlayScreen implements Screen {
             0, 3, 0.1f);
         wallJumpAnimation = initAnimation("animations/wallJump/Walljump_%03d.png", 0, 8,
             0.05f);
+        focusStartAnimation = initAnimation("animations/focus/start/Focus Start_%03d.png", 0, 2,
+            0.08f);
+        focusLoopAnimation = initAnimation("animations/focus/mid/Focus_%03d.png", 0, 6,
+            0.07f);
+        focusGetAnimation = initAnimation("animations/focus/get/Focus Get_%03d.png", 0, 5,
+            0.06f);
+        focusEndAnimation = initAnimation("animations/focus/end/Focus End_%03d.png", 0, 2,
+            0.08f);
     }
 
     private Animation<TextureRegion> initAnimation(String format, int start, int end, float frameDuration) {
@@ -206,8 +207,15 @@ public class PlayScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        playController.checkForEntrance(playerModel.getBounds(), save, playerModel);
+
+        if (playerModel.isOnGround() && playController.isPosSafe(playerModel.getCharPos())) {
+            playerModel.setLastSafePoint(playerModel.getCharPos());
+        }
+        physicsController.checkHazardCollisions(playController.getPogoSpikes());
+
         handleInput(delta);
-        physicsController.update(delta, solidRectangles, mapWidthPx);
+        physicsController.update(delta, playController.getSolidRectangles(save), mapWidthPx);
 
         float camX = playerModel.getCharPos().x + PlayerModel.getCharWidth() / 2;
         float camY = playerModel.getCharPos().y + PlayerModel.getCharHeight() / 2;
@@ -222,28 +230,34 @@ public class PlayScreen implements Screen {
 
         renderer.setView(camera);
         renderer.render(backgroundLayers);
-        renderer.render(hittableBackgroundLayers);
-        renderer.render(mainLayers);
+        renderer.render(closeBackgroundLayers);
 
         spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();
         drawAnimations(delta);
         spriteBatch.end();
 
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        renderer.render(mainLayers);
 
-        shapeRenderer.setColor(Color.GREEN);
-        shapeRenderer.rect(playerModel.getCharPos().x, playerModel.getCharPos().y,
-            PlayerModel.getCharWidth(), PlayerModel.getCharHeight());
+//        shapeRenderer.setProjectionMatrix(camera.combined);
+//        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+//
+//        shapeRenderer.setColor(Color.GREEN);
+//        shapeRenderer.rect(playerModel.getCharPos().x, playerModel.getCharPos().y,
+//            PlayerModel.getCharWidth(), PlayerModel.getCharHeight());
+//
+//        if (playerModel.isAttacking()) {
+//            shapeRenderer.setColor(Color.RED);
+//            shapeRenderer.rect(playerModel.getActiveWeaponHitbox().x, playerModel.getActiveWeaponHitbox().y,
+//                playerModel.getActiveWeaponHitbox().width, playerModel.getActiveWeaponHitbox().height);
+//        }
+//
+//        shapeRenderer.end();
 
-        if (playerModel.isAttacking()) {
-            shapeRenderer.setColor(Color.RED);
-            shapeRenderer.rect(playerModel.getActiveWeaponHitbox().x, playerModel.getActiveWeaponHitbox().y,
-                playerModel.getActiveWeaponHitbox().width, playerModel.getActiveWeaponHitbox().height);
-        }
+        spriteBatch.setProjectionMatrix(uiCamera.combined);
+        shapeRenderer.setProjectionMatrix(uiCamera.combined);
 
-        shapeRenderer.end();
+        hud.render(spriteBatch, shapeRenderer, playerModel, delta);
     }
 
     private void drawAnimations(float delta) {
@@ -255,6 +269,47 @@ public class PlayScreen implements Screen {
             stateTime += delta;
             frame = dashAnimation.getKeyFrame(stateTime, true);
             dashEffectFrame = dashEffectAnimation.getKeyFrame(stateTime, false);
+        }
+        else if (focusGetPlayed) {
+            stateTime += delta;
+            if(focusStartAnimation.isAnimationFinished(stateTime)) {
+                focusGetPlayed = false;
+                playerModel.setHealing(false);
+                focusIntroPlayed = false;
+                stateTime = 0;
+                frame = idleAnimation.getKeyFrame(stateTime, true);
+            }
+            else {
+                frame = focusGetAnimation.getKeyFrame(stateTime, false);
+            }
+        }
+        else if (focusEndPlayed) {
+            stateTime += delta;
+            if(focusEndAnimation.isAnimationFinished(stateTime)) {
+                focusEndPlayed = false;
+                playerModel.setHealing(false);
+                stateTime = 0;
+                frame = idleAnimation.getKeyFrame(stateTime, true);
+            }
+            else {
+                frame = focusEndAnimation.getKeyFrame(stateTime, false);
+            }
+        }
+        else if (playerModel.isHealing()) {
+            stateTime += delta;
+            if(!focusIntroPlayed) {
+                if(focusStartAnimation.isAnimationFinished(stateTime)) {
+                    focusIntroPlayed = true;
+                    stateTime = 0;
+                    frame = focusLoopAnimation.getKeyFrame(stateTime, true);
+                }
+                else {
+                    frame = focusStartAnimation.getKeyFrame(stateTime, false);
+                }
+            }
+            else {
+                frame = focusLoopAnimation.getKeyFrame(stateTime, true);
+            }
         }
         else if (playerModel.isAttacking()) {
             stateTime += delta;
@@ -410,6 +465,51 @@ public class PlayScreen implements Screen {
         if(playerModel.isDashing())
             return;
 
+        if(inputProcessor.isFocusHeldDown() && playerModel.isOnGround() && playerModel.getKnockbackTimer() <= 0) {
+            if(playerModel.getHealth() < PlayerModel.getMaxHealth() &&
+                playerModel.getSoul() >= PlayerModel.getSoulPerCast()) {
+
+                if(!playerModel.isHealing()) {
+                    stateTime = 0;
+                    focusIntroPlayed = false;
+                }
+
+                playerModel.setHealing(true);
+                playerModel.setVelocityX(0);
+
+                playerModel.setHealingTimer(playerModel.getHealingTimer() + delta);
+                if(playerModel.getHealingTimer() >= PlayerModel.getHealDuration()) {
+                    playerModel.setHealth(playerModel.getHealth() + 1);
+                    playerModel.setSoul(playerModel.getSoul() - PlayerModel.getSoulPerCast());
+                    playerModel.setHealingTimer(0);
+
+                    focusGetPlayed = true;
+                    stateTime = 0;
+                }
+            }
+            else {
+                if(playerModel.isHealing()) {
+                    focusEndPlayed = true;
+                    stateTime = 0;
+                }
+                physicsController.interruptHealing();
+                focusIntroPlayed = false;
+            }
+        }
+        else {
+            if(!focusGetPlayed) {
+                if(playerModel.isHealing()) {
+                    focusEndPlayed = true;
+                    stateTime = 0;
+                }
+                physicsController.interruptHealing();
+                focusIntroPlayed = false;
+            }
+        }
+
+        if(playerModel.isHealing() || focusGetPlayed || focusEndPlayed)
+            return;
+
         playerModel.setWallSliding(!playerModel.isOnGround() && playerModel.getVelocity().y < 0 &&
             ((playerModel.isTouchingLeftWall() && inputProcessor.isMoveLeft()) ||
                 (playerModel.isTouchingRightWall() && inputProcessor.isMoveRight())));
@@ -500,13 +600,15 @@ public class PlayScreen implements Screen {
             playerModel.setActiveWeaponHitbox(new Rectangle(playerModel.getCharPos().x - 45,
                 playerModel.getCharPos().y - 70 + PlayerModel.getCharHeight(),
                 PlayerModel.getCharWidth() + 80, 250));
-            handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 0);
+            playController.handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 0,
+                playerModel, physicsController);
         }
         else if(inputProcessor.isMoveDown() && !playerModel.isOnGround()) {
             playerModel.setAttackType(1);
             playerModel.setActiveWeaponHitbox(new Rectangle(playerModel.getCharPos().x - 45,
                 playerModel.getCharPos().y - 130, PlayerModel.getCharWidth() + 80, 250));
-            handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 1);
+            playController.handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 1,
+                playerModel, physicsController);
         }
         else {
             playerModel.setAttackType(2);
@@ -519,44 +621,15 @@ public class PlayScreen implements Screen {
                 playerModel.setActiveWeaponHitbox(new Rectangle(playerModel.getCharPos().x - 210,
                     playerModel.getCharPos().y - 10, 260, PlayerModel.getCharHeight() + 40));
             }
-            handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 2);
-        }
-    }
-
-    private void handleAttackCollisions(Rectangle weaponHitbox, int attackDirection) {
-        for (int i = breakableStatues.size() - 1; i >= 0; i--) {
-            Rectangle statue = breakableStatues.get(i);
-            if(weaponHitbox.overlaps(statue)) {
-                breakableStatues.remove(i);
-                Gdx.app.log("Combat", "Hit a statue");
-                physicsController.handleKnockback(attackDirection);
-                return;
-            }
-        }
-
-        for (Rectangle spike : pogoSpikes) {
-            if(weaponHitbox.overlaps(spike)) {
-                if(attackDirection == 1) {
-                    Gdx.app.log("Combat", "Hit spikes");
-
-                    playerModel.setVelocityY(PlayerModel.getPogoBoost());
-                    playerModel.setOnGround(false);
-
-                    playerModel.setCanDoubleJump(true);
-                    playerModel.setCanDash(true);
-                }
-                else {
-                    physicsController.handleKnockback(attackDirection);
-                }
-
-                return;
-            }
+            playController.handleAttackCollisions(playerModel.getActiveWeaponHitbox(), 2,
+                playerModel, physicsController);
         }
     }
 
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, false);
+        uiViewport.update(width, height, false);
     }
 
     @Override

@@ -1,12 +1,10 @@
 package io.github.hollow.Controllers;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import io.github.hollow.models.AppModel;
-import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.models.Save;
 import io.github.hollow.models.StartMenuModel;
-import io.github.hollow.models.enums.Benches;
+import io.github.hollow.models.enums.Bench;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.*;
 
@@ -19,39 +17,43 @@ public class StartGameController {
     }
 
     public Texture getBackgroundTexture(int i) {
-        return model.getSave(i).getLastBench().getBiome().getSaveSlotBackground();
+        return model.getSave(i).getLastBench().getRoom().getBiome().getSaveSlotBackground();
     }
 
     public void handleClicking(int buttonId) {
         switch (buttonId) {
             case 0:
                 if(AppModel.getInstance().getSaves()[0] == null)
-                    AppModel.getInstance().setSave(0, new Save(Benches.SPAWN));
-                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[0]));
+                    AppModel.getInstance().setSave(0, new Save(Bench.SPAWN));
+                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[0],
+                    AppModel.getInstance().getSaves()[0].getLastBench().getRoom(), "spawnPoint"));
                 break;
             case 1:
                 AppModel.getInstance().setSave(0, null);
                 break;
             case 2:
                 if(AppModel.getInstance().getSaves()[1] == null)
-                    AppModel.getInstance().setSave(1, new Save(Benches.SPAWN));
-                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[1]));
+                    AppModel.getInstance().setSave(1, new Save(Bench.SPAWN));
+                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[1],
+                    AppModel.getInstance().getSaves()[1].getLastBench().getRoom(), "spawnPoint"));
                 break;
             case 3:
                 AppModel.getInstance().setSave(1, null);
                 break;
             case 4:
                 if(AppModel.getInstance().getSaves()[2] == null)
-                    AppModel.getInstance().setSave(2, new Save(Benches.SPAWN));
-                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[2]));
+                    AppModel.getInstance().setSave(2, new Save(Bench.SPAWN));
+                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[2],
+                    AppModel.getInstance().getSaves()[2].getLastBench().getRoom(), "spawnPoint"));
                 break;
             case 5:
                 AppModel.getInstance().setSave(2, null);
                 break;
             case 6:
                 if(AppModel.getInstance().getSaves()[3] == null)
-                    AppModel.getInstance().setSave(3, new Save(Benches.SPAWN));
-                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[3]));
+                    AppModel.getInstance().setSave(3, new Save(Bench.SPAWN));
+                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[3],
+                    AppModel.getInstance().getSaves()[3].getLastBench().getRoom(), "spawnPoint"));
                 break;
             case 7:
                 AppModel.getInstance().setSave(3, null);
@@ -63,7 +65,7 @@ public class StartGameController {
     }
 
     public String getBiomeName(int i) {
-        return model.getSave(i).getLastBench().getBiome().getName();
+        return model.getSave(i).getLastBench().getRoom().getBiome().getName();
     }
 
     public CharSequence getTime(int i) {

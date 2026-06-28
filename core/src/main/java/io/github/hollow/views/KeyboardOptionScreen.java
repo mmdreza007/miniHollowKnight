@@ -1,7 +1,6 @@
 package io.github.hollow.views;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -17,11 +16,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.hollow.Controllers.AudioController;
 import io.github.hollow.Controllers.LanguageController;
 import io.github.hollow.Controllers.OptionsMenuController;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
+import io.github.hollow.models.enums.Music;
 import io.github.hollow.ui.MenuPointer;
 import io.github.hollow.ui.TopMenuDivider;
 import io.github.hollow.ui.UiManager;
@@ -33,7 +32,6 @@ import java.util.Map;
 public class KeyboardOptionScreen implements Screen {
     private final ButtonMenuModel model;
     private final OptionsMenuController controller;
-    private final AudioController audioController;
     private final LanguageController languageController;
 
     private Texture blankTexture;
@@ -84,13 +82,14 @@ public class KeyboardOptionScreen implements Screen {
                 "resetBtn", "backBtn")
         );
         this.controller = new OptionsMenuController(this.model);
-        this.audioController = new AudioController();
         this.languageController = new LanguageController();
     }
 
     @Override
     public void show() {
-        audioController.run();
+        AppModel.getInstance().setCurrentMusic(Music.MAIN_MENU_MUSIC);
+        AppModel.getInstance().getCurrentMusic().getPlayer().run();
+
         font = new BitmapFont(Gdx.files.internal("font/tarjan.fnt"));
         titleFont = new BitmapFont(Gdx.files.internal("font/titleFont.fnt"));
         KeybindManager.loadKeybinds();

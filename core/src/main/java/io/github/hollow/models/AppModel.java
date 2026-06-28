@@ -1,7 +1,7 @@
 package io.github.hollow.models;
 
-import io.github.hollow.models.enums.Languages;
-import io.github.hollow.models.enums.Musics;
+import io.github.hollow.models.enums.Language;
+import io.github.hollow.models.enums.Music;
 
 public class AppModel {
     private Save[] saves = new Save[4];
@@ -9,13 +9,13 @@ public class AppModel {
     private float musicVolume;
     private float soundVolume;
     private float masterVolume;
-    private Musics currentMusic;
+    private Music currentMusic;
 
     private boolean showAchievement;
 
     private float brightness = 1f;
 
-    private Languages currentLanguage;
+    private Language currentLanguage;
 
     private static AppModel instance;
 
@@ -26,8 +26,8 @@ public class AppModel {
 
         showAchievement = true;
 
-        currentMusic = Musics.MAIN_MENU_MUSIC;
-        currentLanguage = Languages.ENGLISH;
+        currentMusic = Music.MAIN_MENU_MUSIC;
+        currentLanguage = Language.ENGLISH;
     }
 
     public Save[] getSaves() {
@@ -78,19 +78,19 @@ public class AppModel {
         return musicVolume * masterVolume;
     }
 
-    public Languages getCurrentLanguage() {
+    public Language getCurrentLanguage() {
         return currentLanguage;
     }
 
-    public void setCurrentLanguage(Languages currentLanguage) {
+    public void setCurrentLanguage(Language currentLanguage) {
         this.currentLanguage = currentLanguage;
     }
 
-    public Musics getCurrentMusic() {
+    public Music getCurrentMusic() {
         return currentMusic;
     }
 
-    public void setCurrentMusic(Musics currentMusic) {
+    public void setCurrentMusic(Music currentMusic) {
         if(this.currentMusic == currentMusic)
             return;
         this.currentMusic.getPlayer().dispose();

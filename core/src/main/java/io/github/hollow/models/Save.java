@@ -1,40 +1,33 @@
 package io.github.hollow.models;
 
-import io.github.hollow.models.enums.Benches;
+import io.github.hollow.models.enums.Bench;
+import io.github.hollow.models.enums.BreakableWall;
 
 public class Save {
-    private Benches lastBench;
-    private int healthCount;
-    private int geo;
+    private Bench lastBench;
     private float gameDuration;
     private boolean[] bossDefeat;
+    private boolean[] brokenWalls;
 
-    public Save(Benches lastBench) {
+    public Save(Bench lastBench) {
         this.lastBench = lastBench;
+        brokenWalls = new boolean[BreakableWall.values().length];
     }
 
-    public Benches getLastBench() {
+    public boolean getBrokenWalls(int id) {
+        return brokenWalls[id];
+    }
+
+    public void setBrokenWalls(boolean brokenWall, int id) {
+        this.brokenWalls[id] = brokenWall;
+    }
+
+    public Bench getLastBench() {
         return lastBench;
     }
 
-    public void setLastBench(Benches lastBench) {
+    public void setLastBench(Bench lastBench) {
         this.lastBench = lastBench;
-    }
-
-    public int getHealthCount() {
-        return healthCount;
-    }
-
-    public void setHealthCount(int healthCount) {
-        this.healthCount = healthCount;
-    }
-
-    public int getGeo() {
-        return geo;
-    }
-
-    public void setGeo(int geo) {
-        this.geo = geo;
     }
 
     public float getGameDuration() {

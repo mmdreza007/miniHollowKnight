@@ -21,11 +21,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.hollow.Controllers.AudioController;
 import io.github.hollow.Controllers.LanguageController;
 import io.github.hollow.Controllers.MainMenuController;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
+import io.github.hollow.models.enums.Music;
 import io.github.hollow.ui.MenuPointer;
 
 import java.util.Arrays;
@@ -34,7 +34,6 @@ import java.util.List;
 public class MainMenuScreen implements Screen {
     private final ButtonMenuModel model;
     private final MainMenuController controller;
-    private final AudioController audioController;
     private final LanguageController languageController;
 
     private Texture blankTexture;
@@ -61,13 +60,13 @@ public class MainMenuScreen implements Screen {
             Arrays.asList("startBtn", "optionsBtn", "guideBtn", "achievementsBtn", "quitBtn")
         );
         this.controller = new MainMenuController(model);
-        this.audioController = new AudioController();
         this.languageController = new LanguageController();
     }
 
     @Override
     public void show() {
-        audioController.run();
+        AppModel.getInstance().setCurrentMusic(Music.MAIN_MENU_MUSIC);
+        AppModel.getInstance().getCurrentMusic().getPlayer().run();
 
         stage = new Stage(new ScreenViewport());
 

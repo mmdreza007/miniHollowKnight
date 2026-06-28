@@ -17,6 +17,9 @@ public class GameInputProcessor implements InputProcessor {
     private boolean dashHeldDown = false;
     private boolean attackHeldDown = false;
 
+    private boolean focus = false;
+    private boolean focusHeldDown = false;
+
     public GameInputProcessor() {
         KeybindManager.loadKeybinds();
     }
@@ -37,6 +40,12 @@ public class GameInputProcessor implements InputProcessor {
         }
         else if(checkInput(inputCode, isMouse, KeybindManager.MOVE_DOWN, KeybindManager.MOVE_DOWN_IS_MOUSE)) {
             moveDown = isPressed;
+        }
+        else if(checkInput(inputCode, isMouse, KeybindManager.FOCUS_CAST, KeybindManager.FOCUS_CAST_IS_MOUSE)) {
+            if(isPressed && !focusHeldDown) {
+                focus = true;
+            }
+            focusHeldDown = isPressed;
         }
 
         if (checkInput(inputCode, isMouse, KeybindManager.JUMP, KeybindManager.JUMP_IS_MOUSE)) {
@@ -94,6 +103,18 @@ public class GameInputProcessor implements InputProcessor {
             return true;
         }
         return false;
+    }
+
+    public boolean isFocus() {
+        if(focus) {
+            focus = false;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isFocusHeldDown() {
+        return focusHeldDown;
     }
 
     @Override
