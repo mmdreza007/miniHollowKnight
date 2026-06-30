@@ -33,6 +33,8 @@ public class GameOptionsController {
                 UiManager.setScreen(new OptionsMenuScreen());
                 break;
         }
+
+        AppModel.getInstance().save();
     }
 
     public int getHovered() {

@@ -8,7 +8,9 @@ import io.github.hollow.models.AppModel;
 import io.github.hollow.models.MapHelperModel;
 import io.github.hollow.models.PlayerModel;
 import io.github.hollow.models.Save;
+import io.github.hollow.models.enums.BreakableWall;
 import io.github.hollow.models.enums.Entrance;
+import io.github.hollow.models.enums.Music;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.PlayScreen;
 
@@ -16,10 +18,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PlayController {
-    private final MapHelperModel model;
+    public interface WallHitListener {
+        void onWallHit(float x, float y, boolean isDestroyed, int attackDirection, int wallIndex);
+    }
 
-    public PlayController(TiledMap tiledMap, String spawnPointName) {
+    private final MapHelperModel model;
+    private int saveSlotId;
+
+    private final int[] wallHitCounts;
+
+    public PlayController(TiledMap tiledMap, String spawnPointName, int saveSlotId) {
         model = new MapHelperModel(tiledMap, spawnPointName);
+        this.saveSlotId = saveSlotId;
+
+        wallHitCounts = new int[model.getBreakableWalls().size()];
     }
 
     public Vector2 getSpawnPoint() {
@@ -31,8 +43,9 @@ public class PlayController {
             Rectangle rectangle = model.getEntrancesRectangles().get(i);
             Entrance entrance = model.getEntrances().get(i);
             if(bounds.overlaps(rectangle)) {
-                UiManager.setScreen(new PlayScreen(save, entrance.getRoom(), entrance.getSpawnPointName(),
-                    playerModel));
+                Save currentSave = AppModel.getInstance().getSaves()[saveSlotId];
+                UiManager.setScreen(new PlayScreen(currentSave, saveSlotId, entrance.getRoom(),
+                    entrance.getSpawnPointName(), playerModel));
             }
         }
     }
@@ -59,7 +72,9 @@ public class PlayController {
     }
 
     public void handleAttackCollisions(Rectangle weaponHitbox, int attackDirection,
-                                        PlayerModel playerModel, PlayerPhysicsController physicsController) {
+                                       PlayerModel playerModel, PlayerPhysicsController physicsController,
+                                       Save save, WallHitListener hitListener) {
+
         for (Rectangle spike : model.getPogoSpikes()) {
             if(weaponHitbox.overlaps(spike)) {
                 if(attackDirection == 1) {
@@ -68,12 +83,52 @@ public class PlayController {
 
                     playerModel.setCanDoubleJump(true);
                     playerModel.setCanDash(true);
+
+                    // test
+                    playerModel.setSoul(playerModel.getSoul() + PlayerModel.getSoulPerHit());
                 }
                 else {
                     physicsController.handleKnockback(attackDirection);
                 }
 
                 return;
+            }
+        }
+
+        for(int i = 0; i < model.getBreakableWalls().size(); i++) {
+            int wallId = model.getBreakableWalls().get(i).getId();
+
+            if(!save.getBrokenWalls(wallId)) {
+                Rectangle wallRectangle = model.getBreakableWallsRectangles().get(i);
+
+                if(weaponHitbox.overlaps(wallRectangle)) {
+                    wallHitCounts[i]++;
+                    physicsController.handleKnockback(attackDirection);
+
+                    float spawnX = wallRectangle.x + wallRectangle.width / 2;
+                    float spawnY = wallRectangle.y + wallRectangle.height / 2;
+
+                    boolean isDestroyed = wallHitCounts[i] >= 3;
+                    hitListener.onWallHit(spawnX, spawnY, isDestroyed, attackDirection, i);
+
+                    if(wallHitCounts[i] >= 3) {
+                        save.setBrokenWalls(true, wallId);
+                        AppModel.getInstance().setSave(saveSlotId, save);
+                        AppModel.getInstance().save();
+                    }
+
+                    if(wallHitCounts[i] == 1) {
+                        Music.BREAKABLE_WALL_HIT1.getPlayer().run();
+                    }
+                    else if(wallHitCounts[i] == 2) {
+                        Music.BREAKABLE_WALL_HIT2.getPlayer().run();
+                    }
+                    else if(wallHitCounts[i] == 3) {
+                        Music.BREAKABLE_WALL_DEATH.getPlayer().run();
+                    }
+
+                    return;
+                }
             }
         }
     }
@@ -89,5 +144,13 @@ public class PlayController {
                 solidRects.add(model.getBreakableWallsRectangles().get(i));
         }
         return solidRects;
+    }
+
+    public List<BreakableWall> getBreakableWalls() {
+        return model.getBreakableWalls();
+    }
+
+    public List<Rectangle> getBreakableWallsRectangles() {
+        return model.getBreakableWallsRectangles();
     }
 }

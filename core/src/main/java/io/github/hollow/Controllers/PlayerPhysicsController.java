@@ -2,9 +2,12 @@ package io.github.hollow.Controllers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
+import io.github.hollow.models.AppModel;
+import io.github.hollow.models.MapHelperModel;
 import io.github.hollow.models.PlayerModel;
 import io.github.hollow.models.Save;
 import io.github.hollow.models.enums.Entrance;
+import io.github.hollow.models.enums.Music;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.PlayScreen;
 
@@ -12,9 +15,13 @@ import java.util.List;
 
 public class PlayerPhysicsController {
     private final PlayerModel model;
+    private final Save save;
+    private final int saveSlotId;
 
-    public PlayerPhysicsController(PlayerModel model) {
+    public PlayerPhysicsController(PlayerModel model, Save save, int saveSlotId) {
         this.model = model;
+        this.save = save;
+        this.saveSlotId = saveSlotId;
     }
 
     public void update(float delta, List<Rectangle> solidRectangles, float mapWidthPx) {
@@ -22,6 +29,37 @@ public class PlayerPhysicsController {
         model.setAttackCooldownTimer(model.getAttackCooldownTimer() - delta);
         model.setKnockbackTimer(model.getKnockbackTimer() - delta);
         model.setInvulnerabilityTimer(model.getInvulnerabilityTimer() - delta);
+        model.setRespawnTimer(model.getRespawnTimer() - delta);
+        model.setDeathTimer(model.getDeathTimer() - delta);
+
+        if(model.isDead()) {
+            model.setVelocityX(0);
+            model.setVelocityY(0);
+
+            if(model.getDeathTimer() <= 0) {
+                model.setDead(false);
+
+                UiManager.setScreen(new PlayScreen(save, saveSlotId, save.getLastBench().getRoom(),
+                    save.getLastBench().getName()));
+            }
+            return;
+        }
+
+        if(model.isRespawning()) {
+            if(model.getKnockbackTimer() <= 0) {
+                model.setVelocityX(0);
+                model.setVelocityY(0);
+
+                if (model.getRespawnTimer() <= 0) {
+                    model.setRespawning(false);
+
+                    model.setCharPosX(model.getLastSafePoint().x);
+                    model.setCharPosY(model.getLastSafePoint().y);
+                }
+
+                return;
+            }
+        }
 
         if(model.isHealing() && (!model.isOnGround() || model.getKnockbackTimer() > 0)) {
             interruptHealing();
@@ -77,38 +115,55 @@ public class PlayerPhysicsController {
     }
 
     public void checkHazardCollisions(List<Rectangle> spikes) {
+        if(model.isRespawning())
+            return;
+
         for(Rectangle spike : spikes) {
             if(model.getBounds().overlaps(spike)) {
-                takeDamage(1, spike.x + spike.width / 2);
-
-                model.setCharPosX(model.getLastSafePoint().x);
-                model.setCharPosY(model.getLastSafePoint().y);
-
-                model.setVelocityX(0);
-                model.setVelocityY(0);
-
+                handleHazard(spike);
                 return;
             }
         }
     }
+
+    private void handleHazard(Rectangle spike) {
+        model.setRespawning(true);
+        model.setRespawnTimer(0.3f);
+
+        takeDamage(1, spike.x + spike.width / 2);
+
+        Music.HERO_DAMAGE.getPlayer().run();
+    }
+
 
     public void takeDamage(int damage, float hazard) {
         if(model.getInvulnerabilityTimer() > 0 || model.getHealth() <= 0)
             return;
 
         model.setHealth(model.getHealth() - damage);
-        model.setInvulnerabilityTimer(PlayerModel.getInvulnerabilityDuration());
         interruptHealing();
+        model.setDashing(false);
 
-        model.setKnockbackTimer(0.2f);
+        if(model.getHealth() <= 0) {
+            model.setDead(true);
+            model.setDeathTimer(1.44f);
+            model.setVelocityX(0);
+            model.setVelocityY(0);
+
+            Music.HERO_DEATH.getPlayer().run();
+
+            return;
+        }
+
+        model.setInvulnerabilityTimer(PlayerModel.getInvulnerabilityDuration());
+        model.setKnockbackTimer(0.3f);
         float knockbackDirection;
         if(model.getCharPos().x + PlayerModel.getCharWidth() / 2f > hazard)
             knockbackDirection = 1;
         else
             knockbackDirection = -1;
         model.setVelocityX(knockbackDirection * PlayerModel.getKnockbackVelocity() * 1.5f);
-        model.setVelocityY(400);
-        model.setDashing(false);
+        model.setVelocityY(700);
     }
 
     public void rewardSoul() {

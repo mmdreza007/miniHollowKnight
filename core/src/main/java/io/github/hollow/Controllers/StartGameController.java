@@ -25,38 +25,50 @@ public class StartGameController {
             case 0:
                 if(AppModel.getInstance().getSaves()[0] == null)
                     AppModel.getInstance().setSave(0, new Save(Bench.SPAWN));
-                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[0],
-                    AppModel.getInstance().getSaves()[0].getLastBench().getRoom(), "spawnPoint"));
+                AppModel.getInstance().save();
+                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[0], 0,
+                    AppModel.getInstance().getSaves()[0].getLastBench().getRoom(),
+                    AppModel.getInstance().getSaves()[0].getLastBench().getName()));
                 break;
             case 1:
                 AppModel.getInstance().setSave(0, null);
+                AppModel.getInstance().save();
                 break;
             case 2:
                 if(AppModel.getInstance().getSaves()[1] == null)
                     AppModel.getInstance().setSave(1, new Save(Bench.SPAWN));
-                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[1],
-                    AppModel.getInstance().getSaves()[1].getLastBench().getRoom(), "spawnPoint"));
+                AppModel.getInstance().save();
+                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[1], 1,
+                    AppModel.getInstance().getSaves()[1].getLastBench().getRoom(),
+                    AppModel.getInstance().getSaves()[1].getLastBench().getName()));
                 break;
             case 3:
                 AppModel.getInstance().setSave(1, null);
+                AppModel.getInstance().save();
                 break;
             case 4:
                 if(AppModel.getInstance().getSaves()[2] == null)
                     AppModel.getInstance().setSave(2, new Save(Bench.SPAWN));
-                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[2],
-                    AppModel.getInstance().getSaves()[2].getLastBench().getRoom(), "spawnPoint"));
+                AppModel.getInstance().save();
+                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[2], 2,
+                    AppModel.getInstance().getSaves()[2].getLastBench().getRoom(),
+                    AppModel.getInstance().getSaves()[2].getLastBench().getName()));
                 break;
             case 5:
                 AppModel.getInstance().setSave(2, null);
+                AppModel.getInstance().save();
                 break;
             case 6:
                 if(AppModel.getInstance().getSaves()[3] == null)
                     AppModel.getInstance().setSave(3, new Save(Bench.SPAWN));
-                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[3],
-                    AppModel.getInstance().getSaves()[3].getLastBench().getRoom(), "spawnPoint"));
+                AppModel.getInstance().save();
+                UiManager.setScreen(new PlayScreen(AppModel.getInstance().getSaves()[3], 3,
+                    AppModel.getInstance().getSaves()[3].getLastBench().getRoom(),
+                    AppModel.getInstance().getSaves()[3].getLastBench().getName()));
                 break;
             case 7:
                 AppModel.getInstance().setSave(3, null);
+                AppModel.getInstance().save();
                 break;
             case 8:
                 UiManager.setScreen(new MainMenuScreen());

@@ -10,7 +10,7 @@ public class AudioPlayer {
 
     public AudioPlayer(Music music, boolean looping, boolean sfx) {
         this.music = music;
-        this.sfx = true;
+        this.sfx = sfx;
 
         this.music.setLooping(looping);
     }

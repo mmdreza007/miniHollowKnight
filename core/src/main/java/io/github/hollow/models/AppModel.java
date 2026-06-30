@@ -1,8 +1,17 @@
 package io.github.hollow.models;
 
+import com.badlogic.gdx.Gdx;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.hollow.database.DatabaseManager;
 import io.github.hollow.models.enums.Language;
 import io.github.hollow.models.enums.Music;
 
+import java.io.File;
+import java.io.IOException;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class AppModel {
     private Save[] saves = new Save[4];
 
@@ -17,6 +26,7 @@ public class AppModel {
 
     private Language currentLanguage;
 
+    @JsonIgnore
     private static AppModel instance;
 
     public AppModel() {
@@ -71,11 +81,11 @@ public class AppModel {
     }
 
     public float getSoundVolume() {
-        return soundVolume * masterVolume;
+        return soundVolume;
     }
 
     public float getMusicVolume() {
-        return musicVolume * masterVolume;
+        return musicVolume;
     }
 
     public Language getCurrentLanguage() {
@@ -98,11 +108,47 @@ public class AppModel {
     }
 
     public void load() {
+        AppModel loadedData = DatabaseManager.loadFromDatabase();
 
+        if(loadedData == null) {
+            File file = new File("saves.json");
+            if (!file.exists()) {
+                Gdx.app.error("LOAD", "No database or local JSON file found.");
+                return;
+            }
+            try {
+                ObjectMapper mapper = new ObjectMapper();
+                loadedData = mapper.readValue(file, AppModel.class);
+            } catch (IOException e) {
+                Gdx.app.error("LOAD", "Error reading local JSON file: " + e.getMessage());
+                return;
+            }
+        }
+
+        this.musicVolume = loadedData.musicVolume;
+        this.soundVolume = loadedData.soundVolume;
+        this.masterVolume = loadedData.masterVolume;
+        this.currentMusic = loadedData.currentMusic;
+
+        this.showAchievement = loadedData.showAchievement;
+
+        this.brightness = loadedData.brightness;
+
+        this.currentLanguage = loadedData.currentLanguage;
+
+        this.saves = loadedData.saves;
     }
 
     public void save() {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.writerWithDefaultPrettyPrinter().writeValue(new File("saves.json"), this);
+        }
+        catch (IOException e) {
+            Gdx.app.error("SAVE", "error in saving data " + e.getMessage());
+        }
 
+        DatabaseManager.saveToDatabase(this);
     }
 
     public static AppModel getInstance() {

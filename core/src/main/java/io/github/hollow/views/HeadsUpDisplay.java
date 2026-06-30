@@ -1,15 +1,27 @@
 package io.github.hollow.views;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Array;
 import io.github.hollow.models.PlayerModel;
 
 public class HeadsUpDisplay {
+    private final TextureAtlas hudAtlas;
+    private final Animation<TextureRegion> soulAnimation;
+    private final Animation<TextureRegion> soulGrowAnimation;
+    private final Animation<TextureRegion> soulShrinkAnimation;
+    private final TextureRegion soulFullGlowRegion;
+    private final Texture soulOrbMask;
+    private final ShaderProgram soulShader;
+
     private final Animation<TextureRegion> introAnimation;
     private final Animation<TextureRegion> breakHeartAnimation;
     private final Animation<TextureRegion> refillHeartAnimation;
@@ -25,6 +37,20 @@ public class HeadsUpDisplay {
     private int lastPlayerHealth = -1;
     private final Array<BreakAnimationInstance> activeBreaks = new Array<>();
     private final Array<RefillAnimationInstance> activeRefills = new Array<>();
+
+    private int lastPlayerSoul = -1;
+    private float visualSoulPercentage = -1;
+    private float previousSoulPercentage = -1;
+
+    private float growAnimationTime = 0;
+    private boolean isGrowing = false;
+
+    private float shrinkAnimationTime = 0;
+    private boolean isShrinking = false;
+
+    private float glowWeight = 0f;
+    private float fullGlowTimer = 0f;
+    private boolean playedFullFlash = false;
 
     private final float startX = 60;
     private final float startY = 920;
@@ -75,6 +101,53 @@ public class HeadsUpDisplay {
 
         emptyHealthTexture = new Texture(Gdx.files.internal("animations/HUD/EmptyHealth.png"));
         filledHealthTexture = new Texture(Gdx.files.internal("animations/HUD/FilledHealth.png"));
+
+        hudAtlas = new TextureAtlas(Gdx.files.internal("animations/HUD/Hud.atlas"));
+
+        Array<TextureAtlas.AtlasRegion> soulFrames = new Array<>();
+        for(int i = 0; i <= 5; i++) {
+            String regionName = String.format("HUD_Soulorb_fills_soul_idle%04d", i);
+            TextureAtlas.AtlasRegion region = hudAtlas.findRegion(regionName);
+            if(region != null)
+                soulFrames.add(region);
+        }
+
+        if(soulFrames.size == 0) {
+            Gdx.app.error("FUCK", "we fucked up again");
+            soulAnimation = new Animation<>(0.1f, new TextureRegion(emptyHealthTexture));
+        }
+        else {
+            soulAnimation = new Animation<>(0.1f, soulFrames, Animation.PlayMode.LOOP);
+        }
+
+        Array<TextureAtlas.AtlasRegion> growFrames = new Array<>();
+        for(int i = 0; i <= 7; i++) {
+            String regionName = String.format("HUD_Soulorb_fills_soul_grow%04d", i);
+            TextureAtlas.AtlasRegion region = hudAtlas.findRegion(regionName);
+            if(region != null)
+                growFrames.add(region);
+        }
+        soulGrowAnimation = new Animation<>(0.05f, growFrames, Animation.PlayMode.NORMAL);
+
+        Array<TextureAtlas.AtlasRegion> shrinkFrames = new Array<>();
+        for(int i = 0; i <= 5; i++) {
+            String regionName = String.format("HUD_Soulorb_fills_soul_shrink%04d", i);
+            TextureAtlas.AtlasRegion region = hudAtlas.findRegion(regionName);
+            if(region != null)
+                shrinkFrames.add(region);
+        }
+        soulShrinkAnimation = new Animation<>(0.05f, shrinkFrames, Animation.PlayMode.NORMAL);
+
+        soulFullGlowRegion = hudAtlas.findRegion("HUD Cln_soul_orb_glow0000");
+        soulOrbMask = new Texture(Gdx.files.internal("animations/HUD/soulorb_full.png"));
+
+        String vertexShader = Gdx.files.internal("shaders/soul_orb.vert").readString();
+        String fragmentShader = Gdx.files.internal("shaders/soul_orb.frag").readString();
+        soulShader = new ShaderProgram(vertexShader, fragmentShader);
+
+        if(!soulShader.isCompiled()) {
+            Gdx.app.log("fuck", "we fucked up");
+        }
     }
 
     private TextureRegion[] loadTextures(String format, int start, int end) {
@@ -107,6 +180,121 @@ public class HeadsUpDisplay {
         batch.draw(frame, startX, startY, frameWidth, frameHeight);
 
         if(introFinished) {
+            int currentSoul = playerModel.getSoul();
+            int maxSoul = PlayerModel.getMaxSoul();
+            float targetSoulPercentage = currentSoul / (float) maxSoul;
+
+            if(lastPlayerSoul == -1) {
+                lastPlayerSoul = currentSoul;
+                visualSoulPercentage = targetSoulPercentage;
+            }
+
+            if (currentSoul > lastPlayerSoul) {
+                isGrowing = true;
+                isShrinking = false;
+                growAnimationTime = 0;
+                previousSoulPercentage = visualSoulPercentage;
+                lastPlayerSoul = currentSoul;
+            } else if (currentSoul < lastPlayerSoul) {
+                isShrinking = true;
+                isGrowing = false;
+                shrinkAnimationTime = 0;
+                previousSoulPercentage = visualSoulPercentage;
+                lastPlayerSoul = currentSoul;
+                if(targetSoulPercentage < 1) {
+                    playedFullFlash = false;
+                }
+            }
+
+            if (isGrowing) {
+                growAnimationTime += delta;
+
+                float progress = Math.min(1f, growAnimationTime / soulGrowAnimation.getAnimationDuration());
+                visualSoulPercentage = MathUtils.lerp(previousSoulPercentage, targetSoulPercentage, progress);
+
+                if(soulGrowAnimation.isAnimationFinished(growAnimationTime)) {
+                    isGrowing = false;
+                }
+            } else if (isShrinking) {
+                shrinkAnimationTime += delta;
+
+                float progress = Math.min(1f, shrinkAnimationTime / soulShrinkAnimation.getAnimationDuration());
+                visualSoulPercentage = MathUtils.lerp(previousSoulPercentage, targetSoulPercentage, progress);
+
+                if(soulShrinkAnimation.isAnimationFinished(shrinkAnimationTime)) {
+                    isShrinking = false;
+                }
+            } else {
+                visualSoulPercentage = targetSoulPercentage;
+                previousSoulPercentage = targetSoulPercentage;
+            }
+
+            if (targetSoulPercentage >= 1.0f) {
+                glowWeight = MathUtils.lerp(glowWeight, 1.0f, delta * 6f);
+                fullGlowTimer += delta;
+            } else {
+                glowWeight = MathUtils.lerp(glowWeight, 0.0f, delta * 10f);
+                fullGlowTimer = 0f;
+            }
+
+            TextureRegion soulFrame;
+            if(isGrowing) {
+                soulFrame = soulGrowAnimation.getKeyFrame(growAnimationTime, false);
+            }
+            else if(isShrinking) {
+                soulFrame = soulShrinkAnimation.getKeyFrame(shrinkAnimationTime, false);
+            }
+            else {
+                soulFrame = soulAnimation.getKeyFrame(animationTime, true);
+            }
+
+            batch.flush();
+            batch.setShader(soulShader);
+
+            soulOrbMask.bind(1);
+            soulShader.setUniformi("u_mask", 1);
+            soulShader.setUniformf("u_glowWeight", glowWeight);
+
+            Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
+
+            if (soulFrame instanceof TextureAtlas.AtlasRegion) {
+                TextureAtlas.AtlasRegion atlasRegion = (TextureAtlas.AtlasRegion) soulFrame;
+                soulShader.setUniformf("u_minU", atlasRegion.getU());
+                soulShader.setUniformf("u_maxU", atlasRegion.getU2());
+                soulShader.setUniformf("u_minV", atlasRegion.getV());
+                soulShader.setUniformf("u_maxV", atlasRegion.getV2());
+            } else {
+                soulShader.setUniformf("u_minU", 0.0f);
+                soulShader.setUniformf("u_maxU", 1.0f);
+                soulShader.setUniformf("u_minV", 0.0f);
+                soulShader.setUniformf("u_maxV", 1.0f);
+            }
+
+            float orbX = startX + 10;
+            float orbY = startY + 3;
+            float orbWidth = soulFrame.getRegionWidth() * scale;
+            float orbHeight = soulFrame.getRegionHeight() * scale;
+
+            soulShader.setUniformf("u_soulPercentage", visualSoulPercentage);
+
+            if(targetSoulPercentage > 0) {
+                batch.draw(soulFrame, orbX, orbY, orbWidth, orbHeight);
+            }
+
+            batch.flush();
+            batch.setShader(null);
+
+            if (targetSoulPercentage >= 1.0f && soulFullGlowRegion != null) {
+                float pulseAlpha = 0.4f + (MathUtils.sin(fullGlowTimer * 5f) * 0.2f);
+                if (fullGlowTimer < 0.3f) {
+                    pulseAlpha = MathUtils.lerp(1.0f, 0.6f, fullGlowTimer / 0.3f);
+                }
+
+                batch.setColor(1f, 1f, 1f, pulseAlpha * glowWeight);
+                batch.draw(soulFullGlowRegion, orbX - 3, orbY - 1, soulFullGlowRegion.getRegionWidth() * scale, soulFullGlowRegion.getRegionHeight() * scale);
+                batch.setColor(1f, 1f, 1f, 1f);
+            }
+
             float pipStartX = startX + 160 * scale;
             float pipStartY = startY - 20 * scale;
             float pipWidth = emptyHealthTexture.getWidth() * scale * 0.75f;

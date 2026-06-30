@@ -172,6 +172,8 @@ public class AudioOptionsScreen implements Screen {
                         AppModel.getInstance().setSoundVolume(1.0f);
                         soundSlider.setValue(1.0f);
 
+                        AppModel.getInstance().save();
+
                         return;
                     }
 
@@ -262,10 +264,13 @@ public class AudioOptionsScreen implements Screen {
 
                 if (audioType == 0) {
                     AppModel.getInstance().setMasterVolume(val);
+                    AppModel.getInstance().save();
                 } else if (audioType == 1) {
-                    AppModel.getInstance().setSoundVolume(val);
-                } else if (audioType == 2) {
                     AppModel.getInstance().setMusicVolume(val);
+                    AppModel.getInstance().save();
+                } else if (audioType == 2) {
+                    AppModel.getInstance().setSoundVolume(val);
+                    AppModel.getInstance().save();
                 }
                 AppModel.getInstance().getCurrentMusic().getPlayer().run();
             }

@@ -8,11 +8,11 @@ public class PlayerModel {
     private static final int MAX_SOUL = 99;
     private static final int SOUL_PER_HIT = 11;
     private static final int SOUL_PER_CAST = 33;
-    private static final float HEAL_DURATION = 1.0f;
-    private static final float INVULNERABILITY_DURATION = 0.5f;
+    private static final float HEAL_DURATION = 1;
+    private static final float INVULNERABILITY_DURATION = 1;
 
     private int health = MAX_HEALTH;
-    private int soul = 0;
+    private int soul = 33;
 
     private boolean isHealing = false;
     private float healingTimer = 0f;
@@ -61,7 +61,12 @@ public class PlayerModel {
     private float knockbackTimer = 0f;
     private int attackType = 0;
 
+    private boolean isRespawning = false;
+    private float respawnTimer = 0;
     private Vector2 lastSafePoint = new Vector2();
+
+    private boolean isDead = false;
+    private float deathTimer = 0;
 
     public PlayerModel(Vector2 spawnPoint) {
         this.charPos = new Vector2(spawnPoint.x - CHAR_WIDTH / 2, spawnPoint.y);
@@ -81,6 +86,10 @@ public class PlayerModel {
 
     public static int getMaxHealth() {
         return MAX_HEALTH;
+    }
+
+    public static int getMaxSoul() {
+        return MAX_SOUL;
     }
 
     public static int getSoulPerHit() {
@@ -381,6 +390,38 @@ public class PlayerModel {
 
     public void setInvulnerabilityTimer(float invulnerabilityTimer) {
         this.invulnerabilityTimer = invulnerabilityTimer;
+    }
+
+    public boolean isRespawning() {
+        return isRespawning;
+    }
+
+    public void setRespawning(boolean respawning) {
+        isRespawning = respawning;
+    }
+
+    public float getRespawnTimer() {
+        return respawnTimer;
+    }
+
+    public void setRespawnTimer(float respawnTimer) {
+        this.respawnTimer = respawnTimer;
+    }
+
+    public boolean isDead() {
+        return isDead;
+    }
+
+    public void setDead(boolean dead) {
+        isDead = dead;
+    }
+
+    public float getDeathTimer() {
+        return deathTimer;
+    }
+
+    public void setDeathTimer(float deathTimer) {
+        this.deathTimer = deathTimer;
     }
 
     public Vector2 getLastSafePoint() {

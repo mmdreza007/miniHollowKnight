@@ -146,6 +146,7 @@ public class VideoOptionsScreen implements Screen {
                     if(id == 0) {
                         AppModel.getInstance().setBrightness(100);
                         brightnessSlider.setValue(1);
+                        AppModel.getInstance().save();
                         return;
                     }
 
@@ -244,6 +245,7 @@ public class VideoOptionsScreen implements Screen {
                 int percent = Math.round(val * 100);
                 brightnessText.setText(percent + "%");
                 AppModel.getInstance().setBrightness(val * 0.8f + 0.2f);
+                AppModel.getInstance().save();
             }
         });
 

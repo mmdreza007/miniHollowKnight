@@ -1,0 +1,17 @@
+{
+  "saves" : [ {
+    "lastBench" : "SPAWN",
+    "gameDuration" : 0.0,
+    "deathCount" : 0,
+    "killCount" : 0,
+    "bossDefeat" : [ false ],
+    "brokenWalls" : [ true ]
+  }, null, null, null ],
+  "musicVolume" : 1.0,
+  "soundVolume" : 1.0,
+  "masterVolume" : 0.55,
+  "currentMusic" : "MAIN_MENU_MUSIC",
+  "showAchievement" : true,
+  "brightness" : 1.0,
+  "currentLanguage" : "ENGLISH"
+}

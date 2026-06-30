@@ -52,6 +52,12 @@ configure(subprojects) {
   compileJava {
     options.incremental = true
   }
+
+  dependencies {
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+
+    implementation 'org.xerial:sqlite-jdbc:3.53.1.0'
+  }
 }
 
 subprojects {
