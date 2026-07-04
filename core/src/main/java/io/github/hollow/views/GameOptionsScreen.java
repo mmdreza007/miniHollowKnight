@@ -30,7 +30,6 @@ import java.util.Arrays;
 public class GameOptionsScreen implements Screen {
     private final ButtonMenuModel model;
     private final GameOptionsController controller;
-    private final LanguageController languageController;
 
     private Texture blankTexture;
     private float blackOverlayAlpha = 0;
@@ -57,7 +56,6 @@ public class GameOptionsScreen implements Screen {
             Arrays.asList("languageBtn", "showAchievementBtn", "resetBtn", "backBtn")
         );
         this.controller = new GameOptionsController(this.model);
-        this.languageController = new LanguageController();
     }
 
     @Override
@@ -97,7 +95,7 @@ public class GameOptionsScreen implements Screen {
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = titleFont;
         labelStyle.fontColor = Color.WHITE;
-        menuTitle = new Label(languageController.getText("gameOptionsTitle"), labelStyle);
+        menuTitle = new Label(LanguageController.getText("gameOptionsTitle"), labelStyle);
         menuTable.add(menuTitle).center().row();
 
         divider = new TopMenuDivider("decorations", 9, 0.03f);
@@ -111,13 +109,13 @@ public class GameOptionsScreen implements Screen {
         for (int i = 0; i < buttonNames.size(); i++) {
             final int id = i;
 
-            String buttonText = languageController.getText(buttonNames.get(i));
+            String buttonText = LanguageController.getText(buttonNames.get(i));
             if(i == 0) {
                 buttonText += AppModel.getInstance().getCurrentLanguage().getName();
             }
             if(i == 1) {
-                String onText = languageController.getText("onText");
-                String offText = languageController.getText("offText");
+                String onText = LanguageController.getText("onText");
+                String offText = LanguageController.getText("offText");
                 buttonText += AppModel.getInstance().isShowAchievement() ? onText : offText;
             }
 
@@ -198,19 +196,19 @@ public class GameOptionsScreen implements Screen {
     }
 
     private void refreshTexts() {
-        menuTitle.setText(languageController.getText("gameOptionsTitle"));
+        menuTitle.setText(LanguageController.getText("gameOptionsTitle"));
 
-        buttons[0].setText(languageController.getText("languageBtn") +
+        buttons[0].setText(LanguageController.getText("languageBtn") +
             AppModel.getInstance().getCurrentLanguage().getName());
 
 
-        String onText = languageController.getText("onText");
-        String offText = languageController.getText("offText");
-        buttons[1].setText(languageController.getText("showAchievementBtn") +
+        String onText = LanguageController.getText("onText");
+        String offText = LanguageController.getText("offText");
+        buttons[1].setText(LanguageController.getText("showAchievementBtn") +
             (AppModel.getInstance().isShowAchievement() ? onText : offText));
 
-        buttons[2].setText(languageController.getText("resetBtn"));
-        buttons[3].setText(languageController.getText("backBtn"));
+        buttons[2].setText(LanguageController.getText("resetBtn"));
+        buttons[3].setText(LanguageController.getText("backBtn"));
     }
 
     @Override

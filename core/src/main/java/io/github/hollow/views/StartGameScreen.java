@@ -31,7 +31,6 @@ import io.github.hollow.ui.UiManager;
 public class StartGameScreen implements Screen {
     private final StartMenuModel model;
     private final StartGameController controller;
-    private final LanguageController languageController;
 
     private Texture blankTexture;
     private float blackOverlayAlpha = 0;
@@ -55,7 +54,6 @@ public class StartGameScreen implements Screen {
     public StartGameScreen() {
         model = new StartMenuModel(AppModel.getInstance().getSaves());
         controller = new StartGameController(model);
-        languageController = new LanguageController();
     }
 
     @Override
@@ -87,7 +85,7 @@ public class StartGameScreen implements Screen {
         labelStyle.font = titleFont;
         labelStyle.fontColor = Color.WHITE;
 
-        menuTitle = new Label(languageController.getText("startGameTitle"), labelStyle);
+        menuTitle = new Label(LanguageController.getText("startGameTitle"), labelStyle);
         topWrapper.add(menuTitle).center().row();
 
         divider = new TopMenuDivider("decorations", 9, 0.03f);
@@ -129,7 +127,7 @@ public class StartGameScreen implements Screen {
             buttons[id].add(slotNumber).padRight(20);
 
             if (saves[i] == null) {
-                slotNumber.setText((i+1) + ".   " + languageController.getText("newGame"));
+                slotNumber.setText((i+1) + ".   " + LanguageController.getText("newGame"));
             }
             else {
                 Label topLeft = new Label(controller.getBiomeName(i), new Label.LabelStyle(smallFont, Color.WHITE));
@@ -175,7 +173,7 @@ public class StartGameScreen implements Screen {
 
             savesTable.add(buttons[id]);
             if(saves[i] != null) {
-                buttons[id+1] = new TextButton(languageController.getText("clearSaveBtn"), backBtnStyle);
+                buttons[id+1] = new TextButton(LanguageController.getText("clearSaveBtn"), backBtnStyle);
                 savesTable.add(buttons[id+1]).size(150, 50);
 
                 leftPointers[id+1] = new MenuPointer("pointer", 10, 0.02f);
@@ -203,7 +201,7 @@ public class StartGameScreen implements Screen {
             savesTable.row();
         }
 
-        buttons[8] = new TextButton(languageController.getText("backBtn"), backBtnStyle);
+        buttons[8] = new TextButton(LanguageController.getText("backBtn"), backBtnStyle);
         buttons[8].addListener(new InputListener() {
             @Override
             public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {

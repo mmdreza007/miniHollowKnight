@@ -34,7 +34,6 @@ import java.util.Arrays;
 public class VideoOptionsScreen implements Screen {
     private final ButtonMenuModel model;
     private final OptionsMenuController controller;
-    private final LanguageController languageController;
 
     private Texture blankTexture;
     private Texture blankTextureInactive;
@@ -68,7 +67,6 @@ public class VideoOptionsScreen implements Screen {
             Arrays.asList("resetBtn", "backBtn")
         );
         this.controller = new OptionsMenuController(this.model);
-        this.languageController = new LanguageController();
     }
 
     @Override
@@ -107,7 +105,7 @@ public class VideoOptionsScreen implements Screen {
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = titleFont;
         labelStyle.fontColor = Color.WHITE;
-        menuTitle = new Label(languageController.getText("videoOptionsTitle"), labelStyle);
+        menuTitle = new Label(LanguageController.getText("videoOptionsTitle"), labelStyle);
         menuTable.add(menuTitle).center().row();
 
         divider = new TopMenuDivider("decorations", 9, 0.03f);
@@ -131,7 +129,7 @@ public class VideoOptionsScreen implements Screen {
 
         for (int i = 0; i < buttonNames.size(); i++) {
             final int id = i;
-            buttons[i] = new TextButton(languageController.getText(buttonNames.get(i)), buttonStyle);
+            buttons[i] = new TextButton(LanguageController.getText(buttonNames.get(i)), buttonStyle);
 
             buttons[i].addListener(new InputListener() {
                 @Override
@@ -199,7 +197,7 @@ public class VideoOptionsScreen implements Screen {
         row.defaults().space(40);
 
         Label.LabelStyle labelStyle = new Label.LabelStyle(font, Color.WHITE);
-        Label label = new Label(languageController.getText("brightnessText"), labelStyle);
+        Label label = new Label(LanguageController.getText("brightnessText"), labelStyle);
         row.add(label).left();
 
         Pixmap pixmapActive = new Pixmap(1, 1, Pixmap.Format.RGBA8888);

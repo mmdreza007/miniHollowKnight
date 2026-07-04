@@ -30,8 +30,6 @@ public class PauseOverlay {
         font = new BitmapFont(Gdx.files.internal("font/tarjan.fnt"));
         titleFont = new BitmapFont(Gdx.files.internal("font/titleFont.fnt"));
 
-        LanguageController languageController = new LanguageController();
-
         Stack stack = new Stack();
         stack.setFillParent(true);
 

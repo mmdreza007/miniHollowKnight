@@ -25,6 +25,9 @@ public class PlayerPhysicsController {
     }
 
     public void update(float delta, List<Rectangle> solidRectangles, float mapWidthPx) {
+        if(delta > 0.03f)
+            delta = 0.03f;
+
         model.setDashCooldownTimer(model.getDashCooldownTimer() - delta);
         model.setAttackCooldownTimer(model.getAttackCooldownTimer() - delta);
         model.setKnockbackTimer(model.getKnockbackTimer() - delta);
@@ -63,6 +66,14 @@ public class PlayerPhysicsController {
 
         if(model.isHealing() && (!model.isOnGround() || model.getKnockbackTimer() > 0)) {
             interruptHealing();
+        }
+
+        if (model.isCastingSpell()) {
+            model.setSpellCastTimer(model.getSpellCastTimer() - delta);
+            model.setVelocityX(0);
+            if (model.getSpellCastTimer() <= 0) {
+                model.setCastingSpell(false);
+            }
         }
 
         if(model.isAttacking()) {
@@ -111,6 +122,7 @@ public class PlayerPhysicsController {
             model.setCanDash(true);
             model.setDoubleJumping(false);
             model.setWallJumping(false);
+            model.setCanDoubleJump(true);
         }
     }
 
@@ -131,14 +143,14 @@ public class PlayerPhysicsController {
         model.setRespawnTimer(0.3f);
 
         takeDamage(1, spike.x + spike.width / 2);
-
-        Music.HERO_DAMAGE.getPlayer().run();
     }
 
 
     public void takeDamage(int damage, float hazard) {
         if(model.getInvulnerabilityTimer() > 0 || model.getHealth() <= 0)
             return;
+
+        Music.HERO_DAMAGE.getPlayer().run();
 
         model.setHealth(model.getHealth() - damage);
         interruptHealing();

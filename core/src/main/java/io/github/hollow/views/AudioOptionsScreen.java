@@ -34,7 +34,6 @@ import java.util.Arrays;
 public class AudioOptionsScreen implements Screen {
     private final ButtonMenuModel model;
     private final OptionsMenuController controller;
-    private final LanguageController languageController;
 
     private Texture blankTexture;
     private Texture blankTextureInactive;
@@ -70,7 +69,6 @@ public class AudioOptionsScreen implements Screen {
             Arrays.asList("resetBtn", "backBtn")
         );
         this.controller = new OptionsMenuController(this.model);
-        this.languageController = new LanguageController();
     }
 
     @Override
@@ -106,7 +104,7 @@ public class AudioOptionsScreen implements Screen {
         labelStyle.font = titleFont;
         labelStyle.fontColor = Color.WHITE;
 
-        menuTitle = new Label(languageController.getText("audioOptionsTitle"), labelStyle);
+        menuTitle = new Label(LanguageController.getText("audioOptionsTitle"), labelStyle);
         menuTable.add(menuTitle).center().row();
 
         divider = new TopMenuDivider("decorations", 9, 0.03f);
@@ -150,7 +148,7 @@ public class AudioOptionsScreen implements Screen {
 
         for (int i = 0; i < buttonNames.size(); i++) {
             final int id = i;
-            buttons[i] = new TextButton(languageController.getText(buttonNames.get(i)), buttonStyle);
+            buttons[i] = new TextButton(LanguageController.getText(buttonNames.get(i)), buttonStyle);
 
             buttons[i].addListener(new InputListener() {
                 @Override
@@ -229,7 +227,7 @@ public class AudioOptionsScreen implements Screen {
         labelStyle.font = font;
         labelStyle.fontColor = Color.WHITE;
 
-        Label label = new Label(languageController.getText(text), labelStyle);
+        Label label = new Label(LanguageController.getText(text), labelStyle);
         row.add(label).left().width(250);
 
         Slider volumeSlider = new Slider(0.0f, 1.0f, 0.01f, false, sliderStyle);

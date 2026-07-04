@@ -50,6 +50,67 @@ public enum Text {
     NEW_GAME("newGame", Arrays.asList("NEW GAME", "")),
     CLEAR_SAVE("clearSaveBtn", Arrays.asList("CLEAR SAVE", "")),
 
+    CHARMS_TITLE("charmTitle", Arrays.asList("CHARMS", "")),
+    EQUIPPED_CHARMS("equippedCharms", Arrays.asList("EQUIPPED CHARMS", "")),
+    CHARM_INFO_NAME("charmInfoName", Arrays.asList("SELECT A CHARM", "")),
+    NOTCH_NEEDED_TEXT("notchNeededText", Arrays.asList("Notch Needed", "")),
+
+    QUICK_SLASH_NAME("quickSlashName", Arrays.asList("Quick Slash", "")),
+    QUICK_SLASH_DESCRIPTION("quickSlashDescription", Arrays.asList("""
+        Born from imperfect, discarded nail that have \
+        fused together. the nails still long to be wielded.
+
+        Allows the bearer to slash much more rapidly with \
+        their nail.""", "")),
+
+    UNBREAKABLE_STRENGTH_NAME("unbreakableStrengthName", Arrays.asList("Unbreakable Strength", "")),
+    UNBREAKABLE_STRENGTH_DESCRIPTION("unbreakableStrengthDescription", Arrays.asList("""
+        Strengthens the bearer, \
+        increasing the damage they deal to enemies with their nail.
+
+        This Charm is unbreakable.""", "")),
+
+    DASHMASTER_NAME("dashmasterName", Arrays.asList("Dashmaster", "")),
+    DASHMASTER_DESCRIPTION("dashmasterDescription", Arrays.asList("""
+        Bears the likeness of an eccentric bug known \
+        only as 'The Dashmaster'.
+
+        The bearer will be able to dash more often. Perfect \
+        for those who want to move around as quickly as possible""", "")),
+
+    SOUL_CATCHER_NAME("soulCatcherName", Arrays.asList("Soul Catcher", "")),
+    SOUL_CATCHER_DESCRIPTION("soulCatcherDescription", Arrays.asList("""
+        Used bt shamans to draw more SOUL from \
+        the world around them.
+
+        Increase the amount of SOUL gained when striking an enemy with the nail""", "")),
+
+    VOID_HEART_NAME("voidHeartName", Arrays.asList("Void Heart", "")),
+    VOID_HEART_DESCRIPTION("voidHeartDescription", Arrays.asList("""
+        An emptiness what was hidden within, now \
+        unconstrained. Unifies the void under the bearer's will.
+
+        This charm can be unequipped.""", "")),
+
+    SHARP_SHADOW_NAME("sharpShadowName", Arrays.asList("Sharp Shadow", "")),
+    SHARP_SHADOW_DESCRIPTION("sharpShadowDescription", Arrays.asList("""
+            Contains a forbidden spell that transform \
+            shadow into deadly weapons
+
+            When using Shadow Dash, the bearer's body will sharpen and damage enemies.""", "")),
+
+    HEAVY_BLOW_NAME("heavyBlowName", Arrays.asList("Heavy Blow", "")),
+    HEAVY_BLOW_DESCRIPTION("heavyBlowDescription", Arrays.asList("""
+        Forward from the nails of fallen warriors.
+
+        Increase the force of the bearer's nail, causing enemies to recoil further when hit.""", "")),
+
+    QUICK_FOCUS_NAME("quickFocusName", Arrays.asList("Quick Focus", "")),
+    QUICK_FOCUS_DESCRIPTION("quickFocusDescription", Arrays.asList("""
+        A charm containing a crystal lens.
+
+        Increase the speed of focusing SOUL, allowing the bearer to heal damage faster""", "")),
+
     RESET_BTN("resetBtn", Arrays.asList("RESET", "RESTABLECER")),
 
     BACK("backBtn", Arrays.asList("BACK", "ATRAS")),

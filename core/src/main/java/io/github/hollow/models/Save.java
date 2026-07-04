@@ -4,43 +4,91 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.hollow.models.enums.Bench;
 import io.github.hollow.models.enums.Boss;
 import io.github.hollow.models.enums.BreakableWall;
+import io.github.hollow.models.enums.Charm;
 
 public class Save {
     private Bench lastBench;
+
     private float gameDuration;
+
     private boolean[] bossDefeat;
     private boolean[] brokenWalls;
+
     private int deathCount = 0;
     private int killCount = 0;
+
+    private boolean[] unlockedCharms;
+    private boolean[] equippedCharms;
 
     public Save(Bench lastBench) {
         this.lastBench = lastBench;
         bossDefeat = new boolean[Boss.values().length];
         brokenWalls = new boolean[BreakableWall.values().length];
+        unlockedCharms = new boolean[Charm.values().length];
+        equippedCharms = new boolean[Charm.values().length];
+
+        initUnlockedCharms();
     }
 
     public Save() {
         this.lastBench = Bench.SPAWN;
         bossDefeat = new boolean[Boss.values().length];
         brokenWalls = new boolean[BreakableWall.values().length];
+        unlockedCharms = new boolean[Charm.values().length];
+        equippedCharms = new boolean[Charm.values().length];
+
+        initUnlockedCharms();
     }
 
-    @JsonProperty("brokenWalls")
+    private void initUnlockedCharms() {
+        for(int i = 0; i < Charm.values().length; i++)
+            unlockedCharms[i] = Charm.values()[i].isGivenInStart();
+    }
+
+    public boolean[] getUnlockedCharms() {
+        return unlockedCharms;
+    }
+
+    public void setUnlockedCharms(boolean[] unlockedCharms) {
+        this.unlockedCharms = unlockedCharms;
+    }
+
+    public boolean[] getEquippedCharms() {
+        return equippedCharms;
+    }
+
+    public void setEquippedCharms(boolean[] equippedCharms) {
+        this.equippedCharms = equippedCharms;
+    }
+
+    public boolean isCharmUnlocked(int charmId) {
+        return unlockedCharms[charmId];
+    }
+
+    public void setCharmUnlocked(int charmId, boolean unlocked) {
+        this.unlockedCharms[charmId] = unlocked;
+    }
+
+    public boolean isCharmEquipped(int charmId) {
+        return equippedCharms[charmId];
+    }
+
+    public void setCharmEquipped(int charmId, boolean equipped) {
+        this.equippedCharms[charmId] = equipped;
+    }
+
     public boolean[] getBrokenWalls() {
         return brokenWalls;
     }
 
-    @JsonProperty("brokenWalls")
     public void setBrokenWalls(boolean[] brokenWalls) {
         this.brokenWalls = brokenWalls;
     }
 
-    @JsonProperty("bossDefeat")
     public boolean[] getBossDefeat() {
         return bossDefeat;
     }
 
-    @JsonProperty("bossDefeat")
     public void setBossDefeat(boolean[] bossDefeat) {
         this.bossDefeat = bossDefeat;
     }
@@ -73,7 +121,6 @@ public class Save {
         this.bossDefeat[id] = bossDefeat;
     }
 
-    @JsonProperty("bossDefeat")
     public boolean getBossDefeat(int id) {
         return bossDefeat[id];
     }

@@ -31,12 +31,26 @@ public enum Music {
         false, true)),
     HERO_DEATH(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/hero_death.wav")),
         false, true)),
+    HERO_FIREBALL(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/hero_fireball.wav")),
+        false, true)),
 
     BREAKABLE_WALL_HIT1(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/breakable_wall_hit_1.wav")),
         false, true)),
     BREAKABLE_WALL_HIT2(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/breakable_wall_hit_2.wav")),
         false, true)),
     BREAKABLE_WALL_DEATH(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/breakable_wall_death.wav")),
+        false, true)),
+
+    MOSQUITO_CHARGE_CHARGE(new AudioPlayer(Gdx.audio.newMusic(
+        Gdx.files.internal("music/mosquito_charge_charge.wav")), false, true)),
+    MOSQUITO_CHARGE_PREPARE(new AudioPlayer(Gdx.audio.newMusic(
+        Gdx.files.internal("music/mosquito_charge_prepare.wav")), false, true)),
+    MOSQUITO_FLY_LOOP(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/mosquito_fly_loop.wav")),
+        true, true)),
+    MOSQUITO_WALL_HIT(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/mosquito_wall_hit.wav")),
+        false, true)),
+
+    ENEMY_DAMAGE(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/enemy_damage.wav")),
         false, true)),
     ;
 

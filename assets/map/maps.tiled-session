@@ -1,5 +1,5 @@
 {
-    "activeFile": "tsx/crossroadsRoom0.tmx",
+    "activeFile": "tsx/guideRoom0.tmx",
     "expandedProjectPaths": [
     ],
     "fileStates": {
@@ -11,11 +11,11 @@
             "expandedObjectLayers": [
                 2
             ],
-            "scale": 1,
-            "selectedLayer": 3,
+            "scale": 0.25,
+            "selectedLayer": 4,
             "viewCenter": {
-                "x": 2771,
-                "y": 1455.5
+                "x": 1572,
+                "y": 1882
             }
         },
         "tsx/floor_0.tsx": {
@@ -26,11 +26,11 @@
             "expandedObjectLayers": [
                 3
             ],
-            "scale": 0.75,
+            "scale": 0.25,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 1600,
-                "y": 799.3333333333333
+                "x": 1808,
+                "y": 930
             }
         },
         "tsx/guideRoom0.tmx#floor_0": {
@@ -134,9 +134,8 @@
         "tsx/breakableWall00.tsx"
     ],
     "project": "maps.tiled-project",
-    "property.type": "bool",
+    "property.type": "string",
     "recentFiles": [
-        "tsx/guideRoom0.tmx",
         "tsx/breakableWall00.tsx",
         "tsx/roofBackground01.tsx",
         "tsx/roofBackground_00_broken.tsx",
@@ -144,6 +143,7 @@
         "tsx/floor_0.tsx",
         "tsx/roofBackground_00.tsx",
         "tsx/crossroadsRoom0.tmx",
+        "tsx/guideRoom0.tmx",
         "tsx/roomBackground_00.tsx",
         "tsx/plat_float_02.tsx",
         "tsx/wall00.tsx",

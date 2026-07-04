@@ -32,7 +32,6 @@ import java.util.Map;
 public class KeyboardOptionScreen implements Screen {
     private final ButtonMenuModel model;
     private final OptionsMenuController controller;
-    private final LanguageController languageController;
 
     private Texture blankTexture;
     private float blackOverlayAlpha = 0;
@@ -82,7 +81,6 @@ public class KeyboardOptionScreen implements Screen {
                 "resetBtn", "backBtn")
         );
         this.controller = new OptionsMenuController(this.model);
-        this.languageController = new LanguageController();
     }
 
     @Override
@@ -138,7 +136,7 @@ public class KeyboardOptionScreen implements Screen {
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = titleFont;
         labelStyle.fontColor = Color.WHITE;
-        menuTitle = new Label(languageController.getText("keyboardTitle"), labelStyle);
+        menuTitle = new Label(LanguageController.getText("keyboardTitle"), labelStyle);
         menuTable.add(menuTitle).center().row();
 
         divider = new TopMenuDivider("decorations", 9, 0.03f);
@@ -160,7 +158,7 @@ public class KeyboardOptionScreen implements Screen {
             final int id = i;
 
             if(i >= 12) {
-                buttons[i] = new TextButton(languageController.getText(buttonNames.get(i)), buttonStyle);
+                buttons[i] = new TextButton(LanguageController.getText(buttonNames.get(i)), buttonStyle);
             }
             else {
                 buttons[i] = new TextButton("", buttonStyle);
@@ -169,7 +167,7 @@ public class KeyboardOptionScreen implements Screen {
                 buttons[i].pad(10, 20, 10, 20);
 
                 Label.LabelStyle labelInsideOfButton = new Label.LabelStyle(font, Color.WHITE);
-                Label actionLabel = new Label(languageController.getText(buttonNames.get(i)), labelInsideOfButton);
+                Label actionLabel = new Label(LanguageController.getText(buttonNames.get(i)), labelInsideOfButton);
                 actionLabel.setTouchable(Touchable.disabled);
 
                 Label keybindLabel = new Label(KeybindManager.getControlString(buttonsKey[i][1]), labelInsideOfButton);
@@ -271,7 +269,7 @@ public class KeyboardOptionScreen implements Screen {
 
     private void makeKeybind(Table table, String textId, String prefKey,
                              Label.LabelStyle labelStyle, TextButton.TextButtonStyle btnStyle) {
-        Label textLabel = new Label(languageController.getText(textId), labelStyle);
+        Label textLabel = new Label(LanguageController.getText(textId), labelStyle);
 
         String label = KeybindManager.getControlString(prefKey);
         final TextButton bindBtn = new TextButton(label, btnStyle);

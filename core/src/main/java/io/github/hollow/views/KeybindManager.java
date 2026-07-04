@@ -83,7 +83,7 @@ public class KeybindManager {
         QUICK_CAST = preferences.getInteger("KEY_QUICK_CAST", Input.Keys.F);
         QUICK_CAST_IS_MOUSE = preferences.getBoolean("KEY_QUICK_CAST_IS_MOUSE", false);
 
-        INVENTORY = preferences.getInteger("INVENTORY", Input.Keys.I);
+        INVENTORY = preferences.getInteger("KEY_INVENTORY", Input.Keys.I);
         INVENTORY_IS_MOUSE = preferences.getBoolean("KEY_INVENTORY_IS_MOUSE", false);
     }
 

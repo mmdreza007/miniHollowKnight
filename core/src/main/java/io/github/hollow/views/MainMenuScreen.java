@@ -34,7 +34,6 @@ import java.util.List;
 public class MainMenuScreen implements Screen {
     private final ButtonMenuModel model;
     private final MainMenuController controller;
-    private final LanguageController languageController;
 
     private Texture blankTexture;
     private float blackOverlayAlpha = 0;
@@ -60,7 +59,6 @@ public class MainMenuScreen implements Screen {
             Arrays.asList("startBtn", "optionsBtn", "guideBtn", "achievementsBtn", "quitBtn")
         );
         this.controller = new MainMenuController(model);
-        this.languageController = new LanguageController();
     }
 
     @Override
@@ -112,7 +110,7 @@ public class MainMenuScreen implements Screen {
 
         for (int i = 0; i < buttonNames.size(); i++) {
             final int id = i;
-            buttons[i] = new TextButton(languageController.getText(buttonNames.get(i)), buttonStyle);
+            buttons[i] = new TextButton(LanguageController.getText(buttonNames.get(i)), buttonStyle);
 
             buttons[i].addListener(new InputListener() {
                 @Override

@@ -17,6 +17,7 @@ public class AudioPlayer {
 
     public void stop() {
         music.stop();
+        playing = false;
     }
 
     public boolean isPlaying() {
@@ -41,6 +42,7 @@ public class AudioPlayer {
             music.setVolume(AppModel.getInstance().getMusicVolume() * masterVolume);
 
         music.play();
+        playing = true;
     }
 
     public void pause() {

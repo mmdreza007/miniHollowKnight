@@ -2,14 +2,25 @@
   "saves" : [ {
     "lastBench" : "SPAWN",
     "gameDuration" : 0.0,
+    "bossDefeat" : [ false ],
+    "brokenWalls" : [ true ],
     "deathCount" : 0,
     "killCount" : 0,
+    "unlockedCharms" : [ true, false, true, true, false, true, true, true ],
+    "equippedCharms" : [ true, false, true, true, false, false, false, false ]
+  }, {
+    "lastBench" : "SPAWN",
+    "gameDuration" : 0.0,
     "bossDefeat" : [ false ],
-    "brokenWalls" : [ true ]
-  }, null, null, null ],
+    "brokenWalls" : [ true ],
+    "deathCount" : 0,
+    "killCount" : 0,
+    "unlockedCharms" : [ true, false, true, true, false, true, true, true ],
+    "equippedCharms" : [ true, false, true, true, false, false, false, false ]
+  }, null, null ],
   "musicVolume" : 1.0,
   "soundVolume" : 1.0,
-  "masterVolume" : 0.55,
+  "masterVolume" : 1.0,
   "currentMusic" : "MAIN_MENU_MUSIC",
   "showAchievement" : true,
   "brightness" : 1.0,

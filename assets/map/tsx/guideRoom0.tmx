@@ -634,7 +634,7 @@
     <property name="solid" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="2" name="spawnPoint" x="446.667" y="1056">
+  <object id="2" name="spawnPoint" x="474.667" y="1112">
    <point/>
   </object>
   <object id="7" x="1160" y="1149.33" width="222.667" height="54.6667">
@@ -676,7 +676,7 @@
     <property name="entrance" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="25" name="entrance0" x="3116" y="614">
+  <object id="25" name="entrance0" x="3136" y="658">
    <point/>
   </object>
   <object id="28" x="1388" y="1185.33" width="220.003" height="165.333">

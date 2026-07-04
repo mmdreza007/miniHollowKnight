@@ -28,7 +28,6 @@ import java.util.List;
 public class OptionsMenuScreen implements Screen {
     private final ButtonMenuModel model;
     private final OptionsMenuController controller;
-    private final LanguageController languageController;
 
     private Texture blankTexture;
     private float blackOverlayAlpha = 0;
@@ -55,7 +54,6 @@ public class OptionsMenuScreen implements Screen {
             Arrays.asList("gameOptionsBtn", "audioOptionsBtn", "videoOptionsBtn", "keyboardOptionsBtn", "backBtn")
         );
         this.controller = new OptionsMenuController(this.model);
-        this.languageController = new LanguageController();
     }
 
     @Override
@@ -94,7 +92,7 @@ public class OptionsMenuScreen implements Screen {
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = titleFont;
         labelStyle.fontColor = Color.WHITE;
-        menuTitle = new Label(languageController.getText("optionsTitle"), labelStyle);
+        menuTitle = new Label(LanguageController.getText("optionsTitle"), labelStyle);
         menuTable.add(menuTitle).center().row();
 
         divider = new TopMenuDivider("decorations", 9, 0.03f);
@@ -107,7 +105,7 @@ public class OptionsMenuScreen implements Screen {
 
         for (int i = 0; i < buttonNames.size(); i++) {
             final int id = i;
-            buttons[i] = new TextButton(languageController.getText(buttonNames.get(i)), buttonStyle);
+            buttons[i] = new TextButton(LanguageController.getText(buttonNames.get(i)), buttonStyle);
 
             buttons[i].addListener(new InputListener() {
                 @Override

@@ -20,6 +20,9 @@ public class GameInputProcessor implements InputProcessor {
     private boolean focus = false;
     private boolean focusHeldDown = false;
 
+    private boolean inventory = false;
+    private boolean inventoryHeldDown = false;
+
     public GameInputProcessor() {
         KeybindManager.loadKeybinds();
     }
@@ -63,6 +66,11 @@ public class GameInputProcessor implements InputProcessor {
                 attack = true;
             attackHeldDown = isPressed;
         }
+        else if(checkInput(inputCode, isMouse, KeybindManager.INVENTORY, KeybindManager.INVENTORY_IS_MOUSE)) {
+            if(isPressed && !inventoryHeldDown)
+                inventory = true;
+            inventoryHeldDown = isPressed;
+        }
     }
 
     public boolean isMoveLeft() {
@@ -97,6 +105,10 @@ public class GameInputProcessor implements InputProcessor {
         return false;
     }
 
+    public boolean isJumpHeldDown() {
+        return jumpHeldDown;
+    }
+
     public boolean isAttack() {
         if(attack) {
             attack = false;
@@ -115,6 +127,18 @@ public class GameInputProcessor implements InputProcessor {
 
     public boolean isFocusHeldDown() {
         return focusHeldDown;
+    }
+
+    public boolean isInventory() {
+        if (inventory) {
+            inventory = false;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isInventoryHeldDown() {
+        return inventoryHeldDown;
     }
 
     @Override
@@ -164,5 +188,26 @@ public class GameInputProcessor implements InputProcessor {
     @Override
     public boolean scrolled(float amountX, float amountY) {
         return false;
+    }
+
+    public void clear() {
+        moveLeft = false;
+        moveRight = false;
+        moveUp = false;
+        moveDown = false;
+
+        jump = false;
+        dash = false;
+        attack = false;
+
+        jumpHeldDown = false;
+        dashHeldDown = false;
+        attackHeldDown = false;
+
+        focus = false;
+        focusHeldDown = false;
+
+        inventory = false;
+        inventoryHeldDown = false;
     }
 }

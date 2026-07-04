@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MapHelperModel {
+    private List<Vector2> mosquitoSpawnPoints;
+    private List<MosquitoModel> mosquitoes;
     private List<Rectangle> breakableWallsRectangles;
     private List<BreakableWall> breakableWalls;
     private List<Rectangle> entrancesRectangles;
@@ -24,8 +26,11 @@ public class MapHelperModel {
     private List<Rectangle> solidRectangles;
     private List<Rectangle> pogoSpikes;
     private Vector2 spawnPoint;
+    private List<FireballModel> activeFireballs = new ArrayList<>();
 
     public MapHelperModel(TiledMap tiledMap, String spawnPointName) {
+        mosquitoSpawnPoints = new ArrayList<>();
+        mosquitoes = new ArrayList<>();
         entrancesRectangles = new ArrayList<>();
         entrances = new ArrayList<>();
         pogoSpikes = new ArrayList<>();
@@ -33,10 +38,17 @@ public class MapHelperModel {
         breakableWallsRectangles = new ArrayList<>();
         breakableWalls = new ArrayList<>();
         spawnPoint = null;
+        activeFireballs = new ArrayList<>();
 
         MapObjects objects = tiledMap.getLayers().get("logical").getObjects();
         for(MapObject object : objects) {
-            if(object.getName() != null && object.getName().equals(spawnPointName)) {
+            if(object.getName() != null && object.getName().equals("enemySpawn")) {
+                float x = object.getProperties().get("x", Float.class);
+                float y = object.getProperties().get("y", Float.class);
+                mosquitoes.add(new MosquitoModel(x, y));
+                mosquitoSpawnPoints.add(new Vector2(x, y));
+            }
+            else if(object.getName() != null && object.getName().equals(spawnPointName)) {
                 spawnPoint = new Vector2(object.getProperties().get("x", Float.class),
                     object.getProperties().get("y", Float.class));
             }
@@ -99,5 +111,17 @@ public class MapHelperModel {
 
     public List<BreakableWall> getBreakableWalls() {
         return breakableWalls;
+    }
+
+    public List<Vector2> getMosquitoSpawnPoints() {
+        return mosquitoSpawnPoints;
+    }
+
+    public List<MosquitoModel> getMosquitoes() {
+        return mosquitoes;
+    }
+
+    public List<FireballModel> getActiveFireballs() {
+        return activeFireballs;
     }
 }

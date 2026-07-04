@@ -22,7 +22,7 @@ public class PlayerModel {
     private static final float CHAR_HEIGHT = 96f;
 
     private static final float MOVE_SPEED = 360f;
-    private static final float JUMP_VELOCITY = 1100f;
+    private static final float JUMP_VELOCITY = 800f;
     private static final float DASH_SPEED = 1200f;
     private static final float DASH_DURATION = 0.2f;
     private static final float DASH_COOLDOWN = 0.4f;
@@ -31,7 +31,7 @@ public class PlayerModel {
     private static final float WALL_JUMP_VELOCITY = 480f;
 
     private static final float ATTACK_DURATION = 0.25f;
-    private static final float ATTACK_COOLDOWN = 0.35f;
+    private static final float ATTACK_COOLDOWN = 0.45f;
     private static final float POGO_BOOST = 1100f;
     private static final float KNOCKBACK_VELOCITY = 240f;
 
@@ -39,6 +39,8 @@ public class PlayerModel {
     private final Vector2 velocity;
     private final Vector2 dashEffectSpawnPos;
     private final Rectangle activeWeaponHitbox;
+
+    private int nailDamage = 5;
 
     private boolean onGround = false;
     private boolean touchingLeftWall = false;
@@ -67,6 +69,22 @@ public class PlayerModel {
 
     private boolean isDead = false;
     private float deathTimer = 0;
+
+    private boolean runIntroPlayed = false;
+    private boolean fallIntroPlayed = false;
+    private boolean focusIntroPlayed = false;
+    private boolean focusGetPlayed = false;
+    private boolean focusEndPlayed = false;
+
+    private boolean isCastingSpell = false;
+    private float spellCastTimer = 0f;
+    private static final float SPELL_CAST_DURATION = 0.45f;
+
+    private float spellKnockbackTimer = 0;
+
+    private float jumpHoldTimer = 0;
+    private boolean isHoldingJump = false;
+    private static final float MAX_JUMP_DURATION = 0.5f;
 
     public PlayerModel(Vector2 spawnPoint) {
         this.charPos = new Vector2(spawnPoint.x - CHAR_WIDTH / 2, spawnPoint.y);
@@ -430,5 +448,101 @@ public class PlayerModel {
 
     public void setLastSafePoint(Vector2 lastSafePoint) {
         this.lastSafePoint.set(lastSafePoint.x, lastSafePoint.y);
+    }
+
+    public int getNailDamage() {
+        return nailDamage;
+    }
+
+    public void setNailDamage(int nailDamage) {
+        this.nailDamage = nailDamage;
+    }
+
+    public boolean isRunIntroPlayed() {
+        return runIntroPlayed;
+    }
+
+    public void setRunIntroPlayed(boolean runIntroPlayed) {
+        this.runIntroPlayed = runIntroPlayed;
+    }
+
+    public boolean isFallIntroPlayed() {
+        return fallIntroPlayed;
+    }
+
+    public void setFallIntroPlayed(boolean fallIntroPlayed) {
+        this.fallIntroPlayed = fallIntroPlayed;
+    }
+
+    public boolean isFocusIntroPlayed() {
+        return focusIntroPlayed;
+    }
+
+    public void setFocusIntroPlayed(boolean focusIntroPlayed) {
+        this.focusIntroPlayed = focusIntroPlayed;
+    }
+
+    public boolean isFocusGetPlayed() {
+        return focusGetPlayed;
+    }
+
+    public void setFocusGetPlayed(boolean focusGetPlayed) {
+        this.focusGetPlayed = focusGetPlayed;
+    }
+
+    public boolean isFocusEndPlayed() {
+        return focusEndPlayed;
+    }
+
+    public void setFocusEndPlayed(boolean focusEndPlayed) {
+        this.focusEndPlayed = focusEndPlayed;
+    }
+
+    public boolean isCastingSpell() {
+        return isCastingSpell;
+    }
+
+    public void setCastingSpell(boolean castingSpell) {
+        isCastingSpell = castingSpell;
+    }
+
+    public float getSpellCastTimer() {
+        return spellCastTimer;
+    }
+
+    public void setSpellCastTimer(float spellCastTimer) {
+        this.spellCastTimer = spellCastTimer;
+    }
+
+    public static float getSpellCastDuration() {
+        return SPELL_CAST_DURATION;
+    }
+
+    public float getSpellKnockbackTimer() {
+        return spellKnockbackTimer;
+    }
+
+    public void setSpellKnockbackTimer(float spellKnockbackTimer) {
+        this.spellKnockbackTimer = spellKnockbackTimer;
+    }
+
+    public float getJumpHoldTimer() {
+        return jumpHoldTimer;
+    }
+
+    public void setJumpHoldTimer(float jumpHoldTimer) {
+        this.jumpHoldTimer = jumpHoldTimer;
+    }
+
+    public boolean isHoldingJump() {
+        return isHoldingJump;
+    }
+
+    public void setHoldingJump(boolean holdingJump) {
+        isHoldingJump = holdingJump;
+    }
+
+    public static float getMaxJumpDuration() {
+        return MAX_JUMP_DURATION;
     }
 }
