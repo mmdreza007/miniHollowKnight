@@ -7,7 +7,7 @@
     "deathCount" : 0,
     "killCount" : 0,
     "unlockedCharms" : [ true, false, true, true, false, true, true, true ],
-    "equippedCharms" : [ true, false, true, true, false, false, false, false ]
+    "equippedCharms" : [ true, false, true, false, false, false, true, false ]
   }, {
     "lastBench" : "SPAWN",
     "gameDuration" : 0.0,
@@ -17,10 +17,19 @@
     "killCount" : 0,
     "unlockedCharms" : [ true, false, true, true, false, true, true, true ],
     "equippedCharms" : [ true, false, true, true, false, false, false, false ]
-  }, null, null ],
+  }, {
+    "lastBench" : "SPAWN",
+    "gameDuration" : 0.0,
+    "bossDefeat" : [ false ],
+    "brokenWalls" : [ true ],
+    "deathCount" : 0,
+    "killCount" : 0,
+    "unlockedCharms" : [ true, false, true, true, false, true, true, true ],
+    "equippedCharms" : [ true, false, false, true, false, false, false, false ]
+  }, null ],
   "musicVolume" : 1.0,
   "soundVolume" : 1.0,
-  "masterVolume" : 1.0,
+  "masterVolume" : 0.53,
   "currentMusic" : "MAIN_MENU_MUSIC",
   "showAchievement" : true,
   "brightness" : 1.0,

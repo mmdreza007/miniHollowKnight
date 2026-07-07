@@ -8,7 +8,7 @@ public class PlayerModel {
     private static final int MAX_SOUL = 99;
     private static final int SOUL_PER_HIT = 11;
     private static final int SOUL_PER_CAST = 33;
-    private static final float HEAL_DURATION = 1;
+    private static final float HEAL_DURATION = 1.5f;
     private static final float INVULNERABILITY_DURATION = 1;
 
     private int health = MAX_HEALTH;
@@ -85,6 +85,8 @@ public class PlayerModel {
     private float jumpHoldTimer = 0;
     private boolean isHoldingJump = false;
     private static final float MAX_JUMP_DURATION = 0.5f;
+
+    private int spellType;
 
     public PlayerModel(Vector2 spawnPoint) {
         this.charPos = new Vector2(spawnPoint.x - CHAR_WIDTH / 2, spawnPoint.y);
@@ -544,5 +546,13 @@ public class PlayerModel {
 
     public static float getMaxJumpDuration() {
         return MAX_JUMP_DURATION;
+    }
+
+    public int getSpellType() {
+        return spellType;
+    }
+
+    public void setSpellType(int spellType) {
+        this.spellType = spellType;
     }
 }

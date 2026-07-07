@@ -7,6 +7,7 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import io.github.hollow.Controllers.HuskController;
 import io.github.hollow.Controllers.PlayerPhysicsController;
 import io.github.hollow.models.enums.BreakableWall;
 import io.github.hollow.models.enums.Entrance;
@@ -19,6 +20,9 @@ import java.util.List;
 public class MapHelperModel {
     private List<Vector2> mosquitoSpawnPoints;
     private List<MosquitoModel> mosquitoes;
+    private List<HuskModel> husks;
+    private List<TiktikModel> tiktiks;
+    private List<CrystalGuardianModel> crystalGuardians;
     private List<Rectangle> breakableWallsRectangles;
     private List<BreakableWall> breakableWalls;
     private List<Rectangle> entrancesRectangles;
@@ -27,10 +31,15 @@ public class MapHelperModel {
     private List<Rectangle> pogoSpikes;
     private Vector2 spawnPoint;
     private List<FireballModel> activeFireballs = new ArrayList<>();
+    private List<ScreamModel> activeScreams = new ArrayList<>();
+    private List<CrystalLaserModel> activeCrystalLasers = new ArrayList<>();
 
     public MapHelperModel(TiledMap tiledMap, String spawnPointName) {
         mosquitoSpawnPoints = new ArrayList<>();
         mosquitoes = new ArrayList<>();
+        husks = new ArrayList<>();
+        tiktiks = new ArrayList<>();
+        crystalGuardians = new ArrayList<>();
         entrancesRectangles = new ArrayList<>();
         entrances = new ArrayList<>();
         pogoSpikes = new ArrayList<>();
@@ -39,14 +48,29 @@ public class MapHelperModel {
         breakableWalls = new ArrayList<>();
         spawnPoint = null;
         activeFireballs = new ArrayList<>();
+        activeCrystalLasers = new ArrayList<>();
 
         MapObjects objects = tiledMap.getLayers().get("logical").getObjects();
         for(MapObject object : objects) {
             if(object.getName() != null && object.getName().equals("enemySpawn")) {
                 float x = object.getProperties().get("x", Float.class);
                 float y = object.getProperties().get("y", Float.class);
-                mosquitoes.add(new MosquitoModel(x, y));
-                mosquitoSpawnPoints.add(new Vector2(x, y));
+                if(object.getProperties().containsKey("enemyType") &&
+                    object.getProperties().get("enemyType", String.class).equals("mosquito")) {
+                    mosquitoes.add(new MosquitoModel(x, y));
+                    mosquitoSpawnPoints.add(new Vector2(x, y));
+                }
+                else if(object.getProperties().containsKey("enemyType") &&
+                    object.getProperties().get("enemyType").equals("husk")) {
+                    husks.add(new HuskModel(x, y));
+                }
+                else if(object.getProperties().containsKey("enemyType") &&
+                    object.getProperties().get("enemyType").equals("crystallized")) {
+                    crystalGuardians.add(new CrystalGuardianModel(x, y));
+                }
+                else {
+                    tiktiks.add(new TiktikModel(x, y));
+                }
             }
             else if(object.getName() != null && object.getName().equals(spawnPointName)) {
                 spawnPoint = new Vector2(object.getProperties().get("x", Float.class),
@@ -77,8 +101,6 @@ public class MapHelperModel {
                 }
             }
         }
-
-        Gdx.app.log("INFO", "the number of entrances " + entrancesRectangles.size());
 
         if(spawnPoint == null) {
             spawnPoint = new Vector2(100, 200);
@@ -123,5 +145,25 @@ public class MapHelperModel {
 
     public List<FireballModel> getActiveFireballs() {
         return activeFireballs;
+    }
+
+    public List<ScreamModel> getActiveScreams() {
+        return activeScreams;
+    }
+
+    public List<HuskModel> getHusks() {
+        return husks;
+    }
+
+    public List<TiktikModel> getTiktiks() {
+        return tiktiks;
+    }
+
+    public List<CrystalGuardianModel> getCrystalGuardians() {
+        return crystalGuardians;
+    }
+
+    public List<CrystalLaserModel> getActiveCrystalLasers() {
+        return activeCrystalLasers;
     }
 }

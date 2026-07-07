@@ -27,9 +27,9 @@ public class PlayController {
     private PlayerController playerController;
     private Save save;
 
-    public PlayController(TiledMap tiledMap, String spawnPointName, int saveSlotId, PlayerModel playerModel,
+    public PlayController(MapHelperModel model, String spawnPointName, int saveSlotId, PlayerModel playerModel,
                           PlayerPhysicsController physicsController, PlayerController playerController, Save save) {
-        model = new MapHelperModel(tiledMap, spawnPointName);
+        this.model = model;
         this.saveSlotId = saveSlotId;
 
         wallHitCounts = new int[model.getBreakableWalls().size()];
@@ -38,6 +38,15 @@ public class PlayController {
         this.physicsController = physicsController;
         this.playerController = playerController;
         this.save = save;
+    }
+
+    private List<EnemyModel> getAllEnemies() {
+        List<EnemyModel> enemies = new ArrayList<>();
+        enemies.addAll(model.getMosquitoes());
+        enemies.addAll(model.getHusks());
+        enemies.addAll(model.getTiktiks());
+        enemies.addAll(model.getCrystalGuardians());
+        return enemies;
     }
 
     public Vector2 getSpawnPoint() {
@@ -79,84 +88,31 @@ public class PlayController {
 
     public void handleAttackCollisions(Rectangle weaponHitbox, int attackDirection,
                                        PlayerModel playerModel, PlayerPhysicsController physicsController,
-                                       Save save, WallHitListener hitListener, List<MosquitoModel> mosquitoes) {
+                                       Save save, WallHitListener hitListener) {
 
-        for (MosquitoModel mosquito : mosquitoes) {
-            if (mosquito.getCurrentState() != MosquitoModel.State.DEATH_AIR &&
-                mosquito.getCurrentState() != MosquitoModel.State.DEATH_LAND) {
+        float playerCenterX = playerModel.getCharPos().x + PlayerModel.getCharWidth() / 2f;
 
-                if(mosquito.getInvulnerabilityTimer() > 0)
-                    continue;
+        for (EnemyModel enemy : getAllEnemies()) {
+            if (!enemy.isDead() && enemy.getInvulnerabilityTimer() <= 0 && weaponHitbox.overlaps(enemy.getHitbox())) {
+                int nailDamage = playerModel.getNailDamage();
+                if (save.isCharmEquipped(Charm.UNBREAKABLE_STRENGTH.ordinal()))
+                    nailDamage *= 1.6f;
 
-                float paddingX = mosquito.getBounds().width * 0.3f;
-                float paddingY = mosquito.getBounds().height * 0.3f;
+                if (enemy instanceof CrystalGuardianModel) {
+                    CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy, model.getActiveCrystalLasers());
+                }
 
-                Rectangle hitbox = new Rectangle(
-                    mosquito.getBounds().x + paddingX, mosquito.getBounds().y + paddingY,
-                    mosquito.getBounds().width - 2 * paddingX, mosquito.getBounds().height - 2 * paddingY);
+                boolean hasHeavyBlow = save.isCharmEquipped(Charm.HEAVY_BLOW.ordinal());
+                enemy.onNailHit(nailDamage, attackDirection, playerCenterX, hasHeavyBlow,
+                    playerModel.getFacingDirection());
 
-                if (weaponHitbox.overlaps(hitbox)) {
-                    int nailDamage = playerModel.getNailDamage();
-                    if(save.isCharmEquipped(Charm.UNBREAKABLE_STRENGTH.ordinal()))
-                        nailDamage *= 1.6f;
+                Music.ENEMY_DAMAGE.getPlayer().run();
 
-                    mosquito.setHealth(mosquito.getHealth() - nailDamage);
-                    mosquito.setInvulnerabilityTimer(0.25f);
+                physicsController.handleKnockback(attackDirection);
+                physicsController.rewardSoul();
 
-                    Music.ENEMY_DAMAGE.getPlayer().run();
-
-                    physicsController.handleKnockback(attackDirection);
-                    physicsController.rewardSoul();
-
-                    if(save.isCharmEquipped(Charm.SOUL_CATCHER.ordinal())) {
-                        playerModel.setSoul(playerModel.getSoul() + 4);
-                    }
-
-                    if (mosquito.getHealth() <= 0) {
-                        Music.MOSQUITO_FLY_LOOP.getPlayer().stop();
-                        mosquito.setRotation(0);
-                        mosquito.getVelocity().set(0, -600f);
-                        mosquito.changeState(MosquitoModel.State.DEATH_AIR);
-                    }
-                    else {
-                        float knockbackX = 0;
-                        float knockbackY = 0;
-
-                        float heavyBlowMul = save.isCharmEquipped(Charm.HEAVY_BLOW.ordinal()) ? 1.5f : 1;
-
-                        if(attackDirection == 0) {
-                            knockbackY = MosquitoController.getChargeSpeed() * heavyBlowMul;
-                        }
-                        else if(attackDirection == 1) {
-                            knockbackY = -MosquitoController.getChargeSpeed() * heavyBlowMul;
-                        }
-                        else {
-                            knockbackX = MosquitoController.getChargeSpeed() * heavyBlowMul *
-                                (playerModel.getFacingDirection() > 0 ? 1 : -1);
-                        }
-
-                        if (mosquito.getCurrentState() == MosquitoModel.State.ATTACK) {
-                            mosquito.getVelocity().set(knockbackX, knockbackY);
-
-                            if (knockbackX != 0) {
-                                mosquito.setFacingDirection(knockbackX > 0 ? 1 : -1);
-                            }
-
-                            float angle = (float) Math.toDegrees(Math.atan2(mosquito.getVelocity().y,
-                                mosquito.getVelocity().x));
-
-                            if (mosquito.getFacingDirection() < 0) {
-                                angle += 180f;
-                            }
-
-                            mosquito.setRotation(angle);
-                        }
-                        else {
-                            mosquito.getKnockbackVelocity().set(knockbackX, knockbackY);
-                            mosquito.setKnockbackTimer(0.15f * heavyBlowMul);
-                        }
-                    }
-                    return;
+                if (save.isCharmEquipped(Charm.SOUL_CATCHER.ordinal())) {
+                    playerModel.setSoul(playerModel.getSoul() + 4);
                 }
             }
         }
@@ -169,9 +125,6 @@ public class PlayController {
 
                     playerModel.setCanDoubleJump(true);
                     playerModel.setCanDash(true);
-
-//                    test
-//                    playerModel.setSoul(playerModel.getSoul() + PlayerModel.getSoulPerHit());
                 }
                 else {
                     physicsController.handleKnockback(attackDirection);
@@ -212,8 +165,6 @@ public class PlayController {
                     else if(wallHitCounts[i] == 3) {
                         Music.BREAKABLE_WALL_DEATH.getPlayer().run();
                     }
-
-                    return;
                 }
             }
         }
@@ -223,6 +174,20 @@ public class PlayController {
         if (gameStopped) return;
 
         checkForEntrance(playerModel.getBounds(), save, playerModel);
+
+        if (playerModel.isDashing() && save.isCharmEquipped(Charm.SHARP_SHADOW.ordinal())) {
+            for (EnemyModel enemy : getAllEnemies()) {
+                if (!enemy.isDead() && enemy.getInvulnerabilityTimer() <= 0) {
+                    if (playerModel.getBounds().overlaps(enemy.getHitbox())) {
+                        if (enemy instanceof CrystalGuardianModel) {
+                            CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy, model.getActiveCrystalLasers());
+                        }
+                        enemy.onDashHit(playerModel.getNailDamage());
+                        Music.ENEMY_DAMAGE.getPlayer().run();
+                    }
+                }
+            }
+        }
 
         if (playerModel.isOnGround() && isPosSafe(playerModel.getCharPos())) {
             playerModel.setLastSafePoint(playerModel.getCharPos());
@@ -253,34 +218,15 @@ public class PlayController {
             }
 
             if (!destroyed) {
-                for (MosquitoModel mosquito : model.getMosquitoes()) {
-                    if (mosquito.getCurrentState() != MosquitoModel.State.DEATH_AIR &&
-                        mosquito.getCurrentState() != MosquitoModel.State.DEATH_LAND) {
-
-                        float paddingX = mosquito.getBounds().width * 0.3f;
-                        float paddingY = mosquito.getBounds().height * 0.3f;
-                        Rectangle enemyHitbox = new Rectangle(
-                            mosquito.getBounds().x + paddingX, mosquito.getBounds().y + paddingY,
-                            mosquito.getBounds().width - 2 * paddingX,
-                            mosquito.getBounds().height - 2 * paddingY
-                        );
-
-                        if (fireball.getBounds().overlaps(enemyHitbox)) {
-                            mosquito.setHealth(mosquito.getHealth() - fireball.getDamage());
-
-                            if (mosquito.getHealth() <= 0) {
-                                Music.MOSQUITO_FLY_LOOP.getPlayer().stop();
-                                mosquito.setRotation(0);
-                                mosquito.getVelocity().set(fireball.getFacingDirection() * 300f, -600f);
-                                mosquito.changeState(MosquitoModel.State.DEATH_AIR);
-                            } else {
-                                mosquito.getVelocity().set(fireball.getFacingDirection() * 500f, 0);
-                                mosquito.setKnockbackTimer(0.18f);
+                float fireballCenterX = fireball.getPosition().x + fireball.getBounds().width / 2f;
+                for (EnemyModel enemy : getAllEnemies()) {
+                    if (!enemy.isDead() && enemy.getSpellInvulnerabilityTimer() <= 0) {
+                        if (fireball.getBounds().overlaps(enemy.getHitbox())) {
+                            if (enemy instanceof CrystalGuardianModel) {
+                                CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy, model.getActiveCrystalLasers());
                             }
-
+                            enemy.onFireballHit(fireball.getDamage(), fireball.getFacingDirection(), fireballCenterX);
                             Music.ENEMY_DAMAGE.getPlayer().run();
-
-                            break;
                         }
                     }
                 }
@@ -292,14 +238,72 @@ public class PlayController {
         }
         fireballs.removeAll(fireballsToRemove);
 
+        List<ScreamModel> activeScreams = model.getActiveScreams();
+        List<ScreamModel> screamsToRemove = new ArrayList<>();
+
+        float playerCenterX = playerModel.getCharPos().x + PlayerModel.getCharWidth() / 2f;
+
+        for (ScreamModel scream : activeScreams) {
+            scream.update(delta);
+
+            for (EnemyModel enemy : getAllEnemies()) {
+                if (!enemy.isDead() && enemy.getSpellInvulnerabilityTimer() <= 0) {
+                    if (scream.getBounds().overlaps(enemy.getHitbox())) {
+                        if (enemy instanceof CrystalGuardianModel) {
+                            CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy, model.getActiveCrystalLasers());
+                        }
+                        enemy.onScreamHit(scream.getDamage(), playerCenterX);
+                        Music.ENEMY_DAMAGE.getPlayer().run();
+                    }
+                }
+            }
+
+            if (scream.getStateTime() >= ScreamModel.getMaxScreamDuration()) {
+                screamsToRemove.add(scream);
+            }
+        }
+        activeScreams.removeAll(screamsToRemove);
+
         if (model.getMosquitoes().isEmpty()) {
             Music.MOSQUITO_FLY_LOOP.getPlayer().stop();
-        } else {
+        }
+        else {
             for (MosquitoModel mosquito : model.getMosquitoes()) {
                 MosquitoController.update(delta, mosquito, playerModel, physicsController,
                     model.getSolidRectangles(), model.getPogoSpikes(), mapWidthPx);
             }
         }
+
+        for (HuskModel husk : model.getHusks()) {
+            HuskController.update(delta, husk, playerModel, physicsController,
+                getSolidRectangles(save), model.getPogoSpikes());
+        }
+
+        for (TiktikModel tiktik : model.getTiktiks()) {
+            TiktikController.update(delta, tiktik, playerModel, physicsController, model.getSolidRectangles(),
+                model.getPogoSpikes());
+        }
+
+        for (CrystalGuardianModel guardian : model.getCrystalGuardians()) {
+            CrystalGuardianController.update(delta, guardian, playerModel, physicsController,
+                getSolidRectangles(save), model.getPogoSpikes(), model.getActiveCrystalLasers());
+        }
+
+        List<CrystalLaserModel> crystalLasers = model.getActiveCrystalLasers();
+        List<CrystalLaserModel> lasersToRemove = new ArrayList<>();
+
+        for (CrystalLaserModel laser : crystalLasers) {
+            laser.update(delta);
+
+            if (laser.isDamaging() && laser.overlapsPlayer(playerModel.getBounds())) {
+                physicsController.takeDamage(laser.getDamage(), laser.getOrigin().x);
+            }
+
+            if (laser.isFinished()) {
+                lasersToRemove.add(laser);
+            }
+        }
+        crystalLasers.removeAll(lasersToRemove);
     }
 
     public List<Rectangle> getPogoSpikes() {
@@ -329,5 +333,25 @@ public class PlayController {
 
     public List<FireballModel> getActiveFireballs() {
         return model.getActiveFireballs();
+    }
+
+    public List<ScreamModel> getActiveScreams() {
+        return model.getActiveScreams();
+    }
+
+    public List<HuskModel> getHusks() {
+        return model.getHusks();
+    }
+
+    public List<TiktikModel> getTiktiks() {
+        return model.getTiktiks();
+    }
+
+    public List<CrystalGuardianModel> getCrystalGuardians() {
+        return model.getCrystalGuardians();
+    }
+
+    public List<CrystalLaserModel> getActiveCrystalLasers() {
+        return model.getActiveCrystalLasers();
     }
 }

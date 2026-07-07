@@ -23,6 +23,7 @@ public class MosquitoController {
                               List<Rectangle> spikes, float mapWidth) {
         mosquito.updateStateTime(delta);
         mosquito.setInvulnerabilityTimer(mosquito.getInvulnerabilityTimer() - delta);
+        mosquito.setSpellInvulnerabilityTimer(mosquito.getSpellInvulnerabilityTimer() - delta);
         mosquito.setKnockbackTimer(mosquito.getKnockbackTimer() - delta);
 
         Vector2 mPos = mosquito.getPosition();
@@ -104,9 +105,7 @@ public class MosquitoController {
         mPos.x += mosquito.getVelocity().x * delta;
         mosquito.getBounds().setPosition(mPos);
 
-        Rectangle hitbox = new Rectangle(
-            mosquito.getBounds().x + paddingX, mosquito.getBounds().y + paddingY,
-            mosquito.getBounds().width - 2 * paddingX, mosquito.getBounds().height - 2 * paddingY);
+        Rectangle hitbox = mosquito.getHitbox();
 
         if (mPos.x < 0) {
             mPos.x = 0;
@@ -234,7 +233,8 @@ public class MosquitoController {
             mosquito.getCurrentState() != MosquitoModel.State.DEATH_LAND) {
 
             if (hitbox.overlaps(player.getBounds())) {
-                physicsController.takeDamage(1, mosquito.getBounds().x + mosquito.getBounds().width / 2f);
+                physicsController.takeDamage(1,
+                    mosquito.getBounds().x + mosquito.getBounds().width / 2f);
             }
         }
     }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="400" height="400" tilewidth="8" tileheight="8" infinite="0" nextlayerid="6" nextobjectid="18">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="400" height="400" tilewidth="8" tileheight="8" infinite="0" nextlayerid="6" nextobjectid="23">
  <properties>
   <property name="level" value="Crossroads1"/>
  </properties>
@@ -1629,7 +1629,7 @@
 </data>
  </layer>
  <objectgroup id="2" name="logical">
-  <object id="1" name="entrance0" x="197.091" y="2694.18">
+  <object id="1" name="entrance0" x="120.091" y="2696.18">
    <point/>
   </object>
   <object id="2" name="guideRoom0Entrance0" x="0" y="1308" width="1" height="1476">
@@ -1691,6 +1691,20 @@
   <object id="17" name="enemySpawn" x="704.364" y="1600.85">
    <properties>
     <property name="enemyType" value="mosquito"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="19" name="cityRoom0Entrance0" x="3198" y="1739" width="1" height="1048">
+   <properties>
+    <property name="entrance" type="bool" value="true"/>
+   </properties>
+  </object>
+  <object id="20" name="entrance1" x="3116" y="2710">
+   <point/>
+  </object>
+  <object id="22" name="enemySpawn" x="1242" y="2706">
+   <properties>
+    <property name="enemyType" value="husk"/>
    </properties>
    <point/>
   </object>

@@ -90,8 +90,9 @@ public class PlayScreen implements Screen {
     private Animation<TextureRegion> focusEndAnimation;
     private Animation<TextureRegion> hazardDamageAnimation;
     private Animation<TextureRegion> deathAnimation;
-    private Animation<TextureRegion> sharpShadowAnimation;
     private Animation<TextureRegion> castFireballAnimation;
+    private Animation<TextureRegion> castScreamAnimation;
+    private Animation<TextureRegion> shadowDashAnimation;
 
     private Animation<TextureRegion> mosquitoIdleAnimation;
     private Animation<TextureRegion> mosquitoTurnAnimation;
@@ -101,7 +102,7 @@ public class PlayScreen implements Screen {
     private Animation<TextureRegion> mosquitoDeathLandAnimation;
 
     private Animation<TextureRegion> fireballAnimation;
-    private float castFireballTimer = 0;
+    private Animation<TextureRegion> screamAnimation;
 
     private TiledMap tiledMap;
     private OrthogonalTiledMapRenderer renderer;
@@ -123,6 +124,11 @@ public class PlayScreen implements Screen {
     private Texture ruinedWallTexture;
 
     private Array<ParticleEffect> activeEffects;
+
+    private HuskView huskView;
+    private TiktikView tiktikView;
+    private CrystalGuardianView crystalGuardianView;
+    private CrystalLaserView crystalLaserView;
 
     public PlayScreen(Save save, int saveSlotId, Room room, String spawnPointName) {
         this.save = save;
@@ -188,7 +194,7 @@ public class PlayScreen implements Screen {
                     sound.getPlayer().stop();
                 }
             });
-        playController = new PlayController(tiledMap, spawnPointName, saveSlotId, playerModel, physicsController,
+        playController = new PlayController(mapHelper, spawnPointName, saveSlotId, playerModel, physicsController,
             playerController, save);
         playerController.setPlayController(playController);
 
@@ -257,6 +263,11 @@ public class PlayScreen implements Screen {
         charmInventoryOverlay = new CharmInventoryOverlay(uiViewport, charmController);
 
         activeEffects = new Array<>();
+
+        huskView = new HuskView();
+        tiktikView = new TiktikView();
+        crystalGuardianView = new CrystalGuardianView();
+        crystalLaserView = new CrystalLaserView();
     }
 
     private void initAnimations() {
@@ -298,9 +309,14 @@ public class PlayScreen implements Screen {
             0.08f);
         hazardDamageAnimation = initAnimation("animations/death/Death_%03d.png", 3, 6,
             0.08f);
-        deathAnimation = initAnimation("animations/death/Death_%03d.png", 0, 17, 0.08f);
+        deathAnimation = initAnimation("animations/death/Death_%03d.png", 0, 17,
+            0.08f);
         castFireballAnimation = initAnimation("animations/spell/Fireball Cast_%03d.png", 0, 8,
             0.05f);
+        castScreamAnimation = initAnimation("animations/spell/Scream_%03d.png", 0, 6,
+            0.06f);
+        shadowDashAnimation = initAnimation("animations/shadowDash/Shadow Dash_%03d.png", 0, 10,
+            0.035f);
 
         mosquitoIdleAnimation = initAnimation("animations/mosquito/Idle_%03d.png", 0, 7,
             0.07f);
@@ -317,6 +333,8 @@ public class PlayScreen implements Screen {
 
         fireballAnimation = initAnimation("animations/spell/SoulBall_%03d.png", 0, 3,
             0.05f);
+        screamAnimation = initAnimation("animations/spell/SoulScream_%03d.png", 0, 12,
+            0.033f);
     }
 
     private Animation<TextureRegion> initAnimation(String format, int start, int end, float frameDuration) {
@@ -337,6 +355,9 @@ public class PlayScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        if(delta > 0.03f)
+            delta = 0.03f;
+
         if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)) {
             if(isInventoryOpen) {
                 isInventoryOpen = false;
@@ -422,7 +443,17 @@ public class PlayScreen implements Screen {
 
             drawMosquito(delta);
 
+            drawHusk(delta);
+
+            drawTiktik(delta);
+
+            drawCrystalGuardian(delta);
+
             drawFireballs();
+
+            drawScreams();
+
+            drawCrystalLasers();
 
             spriteBatch.end();
 
@@ -500,6 +531,22 @@ public class PlayScreen implements Screen {
 //            shapeRenderer.rect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
 //        }
 //
+
+        for (HuskModel husk : playController.getHusks()) {
+            Rectangle hitbox = husk.getHitbox();
+            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+        }
+
+        for (TiktikModel tiktik : playController.getTiktiks()) {
+            Rectangle hitbox = tiktik.getHitbox();
+            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+        }
+
+        for (CrystalGuardianModel guardian : playController.getCrystalGuardians()) {
+            Rectangle hitbox = guardian.getHitbox();
+            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+        }
+
         shapeRenderer.end();
 
         spriteBatch.setProjectionMatrix(uiCamera.combined);
@@ -533,6 +580,26 @@ public class PlayScreen implements Screen {
                 wallOffsetDirs[wallId] = 0f;
             }
         }
+    }
+
+    private void drawHusk(float delta) {
+        for(HuskModel husk : mapHelper.getHusks())
+            huskView.draw(spriteBatch, husk);
+    }
+
+    private void drawTiktik(float delta) {
+        for(TiktikModel tiktik : mapHelper.getTiktiks())
+            tiktikView.draw(spriteBatch, tiktik);
+    }
+
+    private void drawCrystalGuardian(float delta) {
+        for(CrystalGuardianModel guardian : mapHelper.getCrystalGuardians())
+            crystalGuardianView.draw(spriteBatch, guardian);
+    }
+
+    private void drawCrystalLasers() {
+        for(CrystalLaserModel laser : mapHelper.getActiveCrystalLasers())
+            crystalLaserView.draw(spriteBatch, laser);
     }
 
     private void drawMosquito(float delta) {
@@ -595,13 +662,13 @@ public class PlayScreen implements Screen {
             stateTime += delta;
 
             if(save.isCharmEquipped(Charm.SHARP_SHADOW.ordinal())) {
-                frame = sharpShadowAnimation.getKeyFrame(stateTime, false);
+                frame = shadowDashAnimation.getKeyFrame(stateTime, true);
+                dashEffectFrame = null;
             }
             else {
                 frame = dashAnimation.getKeyFrame(stateTime, true);
+                dashEffectFrame = dashEffectAnimation.getKeyFrame(stateTime, false);
             }
-
-            dashEffectFrame = dashEffectAnimation.getKeyFrame(stateTime, false);
         }
         else if (playerModel.isFocusGetPlayed()) {
             stateTime += delta;
@@ -646,13 +713,19 @@ public class PlayScreen implements Screen {
         }
         else if (playerModel.isCastingSpell()) {
             stateTime += delta;
-            if(castFireballAnimation.isAnimationFinished(stateTime)) {
-                playerModel.setCastingSpell(false);
-                stateTime = 0;
-                frame = idleAnimation.getKeyFrame(stateTime, true);
+            if(playerModel.getSpellType() == 1) {
+                frame = castScreamAnimation.getKeyFrame(stateTime, false);
+                if(castScreamAnimation.isAnimationFinished(stateTime)) {
+                    playerModel.setCastingSpell(false);
+                    stateTime = 0;
+                }
             }
             else {
                 frame = castFireballAnimation.getKeyFrame(stateTime, false);
+                if (castFireballAnimation.isAnimationFinished(stateTime)) {
+                    playerModel.setCastingSpell(false);
+                    stateTime = 0;
+                }
             }
         }
         else if (playerModel.isAttacking()) {
@@ -834,6 +907,16 @@ public class PlayScreen implements Screen {
         }
     }
 
+    private void drawScreams() {
+        for(ScreamModel scream : playController.getActiveScreams()) {
+            TextureRegion frame = screamAnimation.getKeyFrame(scream.getStateTime(), false);
+            if(frame != null) {
+                spriteBatch.draw(frame, scream.getBounds().x, scream.getBounds().y,
+                    scream.getBounds().width, scream.getBounds().height);
+            }
+        }
+    }
+
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, false);
@@ -882,6 +965,14 @@ public class PlayScreen implements Screen {
 
         if (knightAtlas != null) {
             knightAtlas.dispose();
+        }
+
+        if (crystalGuardianView != null) {
+            crystalGuardianView.dispose();
+        }
+
+        if (crystalLaserView != null) {
+            crystalLaserView.dispose();
         }
     }
 

@@ -6,6 +6,7 @@ import io.github.hollow.models.AppModel;
 import io.github.hollow.models.MapHelperModel;
 import io.github.hollow.models.PlayerModel;
 import io.github.hollow.models.Save;
+import io.github.hollow.models.enums.Charm;
 import io.github.hollow.models.enums.Entrance;
 import io.github.hollow.models.enums.Music;
 import io.github.hollow.ui.UiManager;
@@ -25,9 +26,6 @@ public class PlayerPhysicsController {
     }
 
     public void update(float delta, List<Rectangle> solidRectangles, float mapWidthPx) {
-        if(delta > 0.03f)
-            delta = 0.03f;
-
         model.setDashCooldownTimer(model.getDashCooldownTimer() - delta);
         model.setAttackCooldownTimer(model.getAttackCooldownTimer() - delta);
         model.setKnockbackTimer(model.getKnockbackTimer() - delta);
@@ -147,7 +145,8 @@ public class PlayerPhysicsController {
 
 
     public void takeDamage(int damage, float hazard) {
-        if(model.getInvulnerabilityTimer() > 0 || model.getHealth() <= 0)
+        if(model.getInvulnerabilityTimer() > 0 || model.getHealth() <= 0 ||
+            (model.isDashing() && save.isCharmEquipped(Charm.SHARP_SHADOW.ordinal())))
             return;
 
         Music.HERO_DAMAGE.getPlayer().run();
@@ -179,8 +178,8 @@ public class PlayerPhysicsController {
     }
 
     public void rewardSoul() {
-        Gdx.app.log("FUCK", "TEST: " + (model.getSoul() + PlayerModel.getSoulPerHit()));
         model.setSoul(model.getSoul() + PlayerModel.getSoulPerHit());
+        Music.HERO_SOUL_GAINING.getPlayer().run();
     }
 
     public void interruptHealing() {

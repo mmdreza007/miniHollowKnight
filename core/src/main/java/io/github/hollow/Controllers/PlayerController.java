@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 import io.github.hollow.models.FireballModel;
 import io.github.hollow.models.PlayerModel;
 import io.github.hollow.models.Save;
+import io.github.hollow.models.ScreamModel;
 import io.github.hollow.models.enums.Charm;
 import io.github.hollow.models.enums.Music;
 import io.github.hollow.views.PlayScreen;
@@ -18,6 +19,7 @@ public class PlayerController {
     private final PlayerViewListener viewListener;
 
     private boolean focusSpellBlocked = false;
+    private float focusButtonHeldTimer = 0;
 
     public PlayerController(PlayerModel playerModel, PlayerPhysicsController physicsController,
                             PlayController playController, GameInputProcessor inputProcessor,
@@ -37,19 +39,40 @@ public class PlayerController {
             return;
         }
 
-        if (inputProcessor.isFocusHeldDown() && playerModel.isOnGround() && playerModel.getKnockbackTimer() <= 0) {
+        if (inputProcessor.isFocusHeldDown()) {
+            focusButtonHeldTimer += delta;
+        }
+        else {
+            if (focusButtonHeldTimer > 0f && focusButtonHeldTimer < 0.25f && !focusSpellBlocked && !playerModel.isHealing()) {
+                if (playerModel.getSoul() >= 33 && !playerModel.isDashing()) {
+                    castSpell();
+                }
+            }
+            focusButtonHeldTimer = 0f;
+            focusSpellBlocked = false;
+        }
+
+        if (inputProcessor.isFocus() && !playerModel.isHealing() && !focusSpellBlocked) {
+            boolean canCastInstantly = !playerModel.isOnGround() || playerModel.getHealth() >= PlayerModel.getMaxHealth();
+            if (canCastInstantly && playerModel.getSoul() >= 33 && !playerModel.isDashing()) {
+                castSpell();
+                focusSpellBlocked = true;
+            }
+        }
+
+        if (inputProcessor.isFocusHeldDown() && focusButtonHeldTimer >= 0.25f && playerModel.isOnGround() && playerModel.getKnockbackTimer() <= 0) {
             if (playerModel.getHealth() < PlayerModel.getMaxHealth() &&
                 playerModel.getSoul() >= PlayerModel.getSoulPerCast()) {
 
                 if (!playerModel.isHealing()) {
                     if(viewListener != null) {
                         viewListener.onAnimationStateReset();
+                        viewListener.playSound(Music.HERO_FOCUS_CHARGING);
                     }
                     playerModel.setFocusIntroPlayed(false);
                 }
 
                 focusSpellBlocked = true;
-
                 playerModel.setHealing(true);
                 playerModel.setVelocityX(0);
 
@@ -60,9 +83,11 @@ public class PlayerController {
                     playerModel.setHealth(playerModel.getHealth() + 1);
                     playerModel.setSoul(playerModel.getSoul() - PlayerModel.getSoulPerCast());
                     playerModel.setHealingTimer(0);
-
                     playerModel.setFocusGetPlayed(true);
+
                     if(viewListener != null) {
+                        viewListener.stopSound(Music.HERO_FOCUS_CHARGING);
+                        viewListener.playSound(Music.HERO_FOCUS_HEAL);
                         viewListener.onAnimationStateReset();
                     }
                 }
@@ -71,6 +96,7 @@ public class PlayerController {
                 if (playerModel.isHealing()) {
                     playerModel.setFocusEndPlayed(true);
                     if(viewListener != null) {
+                        viewListener.stopSound(Music.HERO_FOCUS_CHARGING);
                         viewListener.onAnimationStateReset();
                     }
                 }
@@ -83,6 +109,7 @@ public class PlayerController {
                 if (playerModel.isHealing()) {
                     playerModel.setFocusEndPlayed(true);
                     if(viewListener != null) {
+                        viewListener.stopSound(Music.HERO_FOCUS_CHARGING);
                         viewListener.onAnimationStateReset();
                     }
                 }
@@ -93,40 +120,6 @@ public class PlayerController {
 
         if (playerModel.isHealing() || playerModel.isFocusGetPlayed() || playerModel.isFocusEndPlayed())
             return;
-
-        if (inputProcessor.isFocus() && !inputProcessor.isMoveUp() && !inputProcessor.isMoveDown() &&
-            !focusSpellBlocked) {
-            if (playerModel.getSoul() >= 33 && !playerModel.isDashing()) {
-                playerModel.setCastingSpell(true);
-                playerModel.setSpellCastTimer(PlayerModel.getSpellCastDuration());
-                playerModel.setVelocityX(0);
-
-                playerModel.setSoul(playerModel.getSoul() - 33);
-
-                playerModel.setVelocityY(300f);
-
-                float spawnX = playerModel.getFacingDirection() > 0
-                    ? playerModel.getCharPos().x + PlayerModel.getCharWidth() - 150
-                    : playerModel.getCharPos().x - 200;
-                float spawnY = playerModel.getCharPos().y;
-
-                int damage = playerModel.getNailDamage() * 3;
-                FireballModel fireball = new FireballModel(spawnX, spawnY, playerModel.getFacingDirection(), damage);
-
-                if (playController != null) {
-                    playController.getActiveFireballs().add(fireball);
-                }
-
-                if (viewListener != null) {
-                    viewListener.stopSound(Music.HERO_FIREBALL);
-                    viewListener.playSound(Music.HERO_FIREBALL);
-                }
-
-                if (viewListener != null) {
-                    viewListener.onAnimationStateReset();
-                }
-            }
-        }
 
         boolean wasWallSliding = playerModel.isWallSliding();
         playerModel.setWallSliding(!playerModel.isOnGround() && playerModel.getVelocity().y < 0 &&
@@ -193,7 +186,7 @@ public class PlayerController {
                 }
             }
             else if (playerModel.isTouchingLeftWall() || playerModel.isTouchingRightWall()) {
-                playerModel.setVelocityY(PlayerModel.getJumpVelocity());
+                playerModel.setVelocityY(PlayerModel.getJumpVelocity() * 1.3f);
                 if (playerModel.isTouchingLeftWall()) {
                     playerModel.setVelocityX(PlayerModel.getWallJumpVelocity());
                     playerModel.setFacingDirection(1);
@@ -205,6 +198,7 @@ public class PlayerController {
 
                 playerModel.setKnockbackTimer(0.15f);
                 playerModel.setCanDash(true);
+                playerModel.setCanDoubleJump(true);
                 playerModel.setDoubleJumping(false);
                 playerModel.setWallJumping(true);
 
@@ -259,7 +253,12 @@ public class PlayerController {
             playerModel.setDashCooldownTimer(PlayerModel.getDashCooldown() * dashCooldownMul);
 
             playerModel.setCanDash(false);
-            playerModel.setVelocityX(playerModel.getFacingDirection() * PlayerModel.getDashSpeed());
+
+            float dashSpeed = PlayerModel.getDashSpeed();
+            if(save.isCharmEquipped(Charm.SHARP_SHADOW.ordinal()))
+                dashSpeed *= 1.2f;
+
+            playerModel.setVelocityX(playerModel.getFacingDirection() * dashSpeed);
             playerModel.setVelocityY(0);
 
             if(viewListener != null) {
@@ -293,6 +292,59 @@ public class PlayerController {
         if(!inputProcessor.isFocusHeldDown() && !playerModel.isHealing() && !playerModel.isFocusGetPlayed() &&
             !playerModel.isFocusEndPlayed()) {
             focusSpellBlocked = false;
+        }
+    }
+
+    private void castSpell() {
+        playerModel.setCastingSpell(true);
+        playerModel.setSpellCastTimer(PlayerModel.getSpellCastDuration());
+        playerModel.setVelocityX(0);
+        playerModel.setSoul(playerModel.getSoul() - 33);
+
+        if (viewListener != null) {
+            viewListener.onAnimationStateReset();
+        }
+
+        if (inputProcessor.isMoveUp()) {
+            playerModel.setSpellType(1);
+            playerModel.setVelocityY(300f);
+
+            float spawnX = playerModel.getCharPos().x + (PlayerModel.getCharWidth() / 2) - 300;
+            float spawnY = playerModel.getCharPos().y + PlayerModel.getCharHeight() - 20;
+
+            int damage = playerModel.getNailDamage() * 4;
+
+            ScreamModel scream = new ScreamModel(spawnX, spawnY, playerModel.getFacingDirection(), damage);
+
+            if (playController != null) {
+                playController.getActiveScreams().add(scream);
+            }
+
+            if (viewListener != null) {
+                viewListener.playSound(Music.HERO_SCREAM);
+            }
+        }
+        else if (!inputProcessor.isMoveDown()) {
+            playerModel.setSpellType(0);
+            playerModel.setVelocityY(300f);
+
+            float spawnX = playerModel.getFacingDirection() > 0
+                ? playerModel.getCharPos().x + PlayerModel.getCharWidth() - 150
+                : playerModel.getCharPos().x - 200;
+            float spawnY = playerModel.getCharPos().y;
+
+            int damage = playerModel.getNailDamage() * 3;
+
+            FireballModel fireball = new FireballModel(spawnX, spawnY, playerModel.getFacingDirection(), damage);
+
+            if (playController != null) {
+                playController.getActiveFireballs().add(fireball);
+            }
+
+            if (viewListener != null) {
+                viewListener.stopSound(Music.HERO_FIREBALL);
+                viewListener.playSound(Music.HERO_FIREBALL);
+            }
         }
     }
 
@@ -336,8 +388,7 @@ public class PlayerController {
                 playerModel, physicsController, save,
                 (x, y, isDestroyed, attackDirection, wallId) -> {
                     viewListener.onSpawnDustParticle(x, y, isDestroyed, attackDirection, wallId);
-                },
-                playController.getMosquitoes());
+                });
         }
     }
 

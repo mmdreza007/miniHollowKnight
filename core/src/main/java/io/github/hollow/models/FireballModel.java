@@ -16,9 +16,9 @@ public class FireballModel {
     private static final float SPEED = 2000;
 
     public FireballModel(float x, float y, float facingDirection, int damage) {
-        this.position = new Vector2(x, y);
-        this.velocity = new Vector2(facingDirection * SPEED, 0);
-        this.bounds = new Rectangle(x, y, WIDTH, HEIGHT);
+        position = new Vector2(x, y);
+        velocity = new Vector2(facingDirection * SPEED, 0);
+        bounds = new Rectangle(x, y, WIDTH, HEIGHT);
         this.facingDirection = facingDirection;
         stateTime = 0;
         this.damage = damage;

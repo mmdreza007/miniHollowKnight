@@ -8,9 +8,8 @@ public enum Biome {
         new Texture(Gdx.files.internal("pictures/saves/Forgotten_Crossroads.png")),
         Music.CROSSROADS),
 
-
-    CRYSTAL_MINES("CRYSTAL MINES",
-        new Texture(Gdx.files.internal("pictures/saves/Crystal_Mines.png")),
+    CITY_OF_TEARS("CITY OF TEARS",
+        new Texture(Gdx.files.internal("pictures/saves/City_of_Tears.png")),
         Music.CROSSROADS),
     ;
 
