@@ -1,7 +1,5 @@
 package io.github.hollow.Controllers;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import io.github.hollow.models.*;
@@ -17,6 +15,8 @@ public class PlayController {
         void onWallHit(float x, float y, boolean isDestroyed, int attackDirection, int wallIndex);
     }
 
+    private final PlayScreen playScreen;
+
     private final MapHelperModel model;
     private int saveSlotId;
 
@@ -27,8 +27,11 @@ public class PlayController {
     private PlayerController playerController;
     private Save save;
 
-    public PlayController(MapHelperModel model, String spawnPointName, int saveSlotId, PlayerModel playerModel,
-                          PlayerPhysicsController physicsController, PlayerController playerController, Save save) {
+    public PlayController(PlayScreen playScreen, MapHelperModel model, String spawnPointName, int saveSlotId,
+                          PlayerModel playerModel, PlayerPhysicsController physicsController,
+                          PlayerController playerController, Save save) {
+        this.playScreen = playScreen;
+
         this.model = model;
         this.saveSlotId = saveSlotId;
 
@@ -40,7 +43,7 @@ public class PlayController {
         this.save = save;
     }
 
-    private List<EnemyModel> getAllEnemies() {
+    public List<EnemyModel> getAllEnemies() {
         List<EnemyModel> enemies = new ArrayList<>();
         enemies.addAll(model.getMosquitoes());
         enemies.addAll(model.getHusks());
@@ -123,6 +126,23 @@ public class PlayController {
 
                 if (save.isCharmEquipped(Charm.SOUL_CATCHER.ordinal())) {
                     playerModel.setSoul(playerModel.getSoul() + 4);
+                }
+            }
+        }
+
+        ZoteModel zote = playScreen.getZoteModel();
+        if (zote != null && zote.getInvulnerabilityTimer() <= 0 && zote.getCurrentState() != ZoteModel.State.TALKING) {
+            if (weaponHitbox.overlaps(zote.getHitbox())) {
+                zote.takeHitFromPlayer();
+                physicsController.rewardSoul();
+                if (attackDirection == 1) {
+                    playerModel.setVelocityY(PlayerModel.getPogoBoost());
+                    playerModel.setOnGround(false);
+                    playerModel.setCanDoubleJump(true);
+                    playerModel.setCanDash(true);
+                }
+                else {
+                    physicsController.handleKnockback(attackDirection);
                 }
             }
         }

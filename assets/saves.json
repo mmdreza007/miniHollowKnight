@@ -7,7 +7,9 @@
     "deathCount" : 0,
     "killCount" : 0,
     "unlockedCharms" : [ true, true, true, true, true, true, true, true ],
-    "equippedCharms" : [ false, false, false, false, false, false, false, false ]
+    "equippedCharms" : [ true, false, true, false, false, true, false, false ],
+    "zoteMainDialogueEnded" : true,
+    "zoteCurrentPrecept" : 2
   }, {
     "lastBench" : "SPAWN",
     "gameDuration" : 0.0,
@@ -16,7 +18,9 @@
     "deathCount" : 0,
     "killCount" : 0,
     "unlockedCharms" : [ true, false, true, true, false, true, true, true ],
-    "equippedCharms" : [ true, false, true, true, false, false, false, false ]
+    "equippedCharms" : [ true, false, true, true, false, false, false, false ],
+    "zoteMainDialogueEnded" : false,
+    "zoteCurrentPrecept" : 0
   }, {
     "lastBench" : "SPAWN",
     "gameDuration" : 0.0,
@@ -25,12 +29,14 @@
     "deathCount" : 0,
     "killCount" : 0,
     "unlockedCharms" : [ true, false, true, true, false, true, true, true ],
-    "equippedCharms" : [ true, false, false, true, false, false, false, false ]
+    "equippedCharms" : [ true, false, false, true, false, false, false, false ],
+    "zoteMainDialogueEnded" : false,
+    "zoteCurrentPrecept" : 0
   }, null ],
   "musicVolume" : 1.0,
   "soundVolume" : 1.0,
   "masterVolume" : 0.53,
-  "currentMusic" : "CROSSROADS",
+  "currentMusic" : "MAIN_MENU_MUSIC",
   "showAchievement" : true,
   "brightness" : 1.0,
   "currentLanguage" : "ENGLISH"

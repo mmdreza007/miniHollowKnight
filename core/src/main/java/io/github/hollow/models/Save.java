@@ -20,6 +20,9 @@ public class Save {
     private boolean[] unlockedCharms;
     private boolean[] equippedCharms;
 
+    private boolean zoteMainDialogueEnded = false;
+    private int zoteCurrentPrecept = 0;
+
     public Save(Bench lastBench) {
         this.lastBench = lastBench;
         bossDefeat = new boolean[Boss.values().length];
@@ -139,5 +142,21 @@ public class Save {
 
     public void setKillCount(int killCount) {
         this.killCount = killCount;
+    }
+
+    public boolean isZoteMainDialogueEnded() {
+        return zoteMainDialogueEnded;
+    }
+
+    public void setZoteMainDialogueEnded(boolean zoteMainDialogueEnded) {
+        this.zoteMainDialogueEnded = zoteMainDialogueEnded;
+    }
+
+    public int getZoteCurrentPrecept() {
+        return zoteCurrentPrecept;
+    }
+
+    public void setZoteCurrentPrecept(int zoteCurrentPrecept) {
+        this.zoteCurrentPrecept = zoteCurrentPrecept;
     }
 }

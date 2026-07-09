@@ -1429,7 +1429,7 @@
   <object id="53" name="entrance0" x="126" y="2812">
    <point/>
   </object>
-  <object id="54" name="npcSpawn" x="780" y="2868">
+  <object id="54" name="npcSpawn" x="779" y="2883">
    <properties>
     <property name="npcName" value="zote"/>
    </properties>

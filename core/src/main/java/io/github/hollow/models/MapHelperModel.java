@@ -35,6 +35,7 @@ public class MapHelperModel {
     private List<ScreamModel> activeScreams;
     private List<CrystalLaserModel> activeCrystalLasers;
     private List<ItemPickupModel> itemPickups;
+    private Vector2 zoteSpawnPoint;
 
     public MapHelperModel(TiledMap tiledMap, String spawnPointName) {
         mosquitoSpawnPoints = new ArrayList<>();
@@ -87,6 +88,14 @@ public class MapHelperModel {
                     Charm charm = Charm.valueOf(itemName);
 
                     itemPickups.add(new ItemPickupModel(x, y, charm));
+                }
+            }
+            else if(object.getName() != null && object.getName().equals("npcSpawn")) {
+                if(object.getProperties().containsKey("npcName") &&
+                    object.getProperties().get("npcName", String.class).equals("zote")) {
+                    float x = object.getProperties().get("x", Float.class);
+                    float y = object.getProperties().get("y", Float.class);
+                    zoteSpawnPoint = new Vector2(x, y);
                 }
             }
             else if(object.getName() != null && object.getName().equals(spawnPointName)) {
@@ -186,5 +195,9 @@ public class MapHelperModel {
 
     public List<ItemPickupModel> getItemPickups() {
         return itemPickups;
+    }
+
+    public Vector2 getZoteSpawnPoint() {
+        return zoteSpawnPoint;
     }
 }

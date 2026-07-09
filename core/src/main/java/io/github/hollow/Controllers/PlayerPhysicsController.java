@@ -266,4 +266,29 @@ public class PlayerPhysicsController {
     }
 
 
+    public void applyNailPushback(int damage, float sourceCenterX) {
+        if (model.getInvulnerabilityTimer() > 0 || model.getHealth() <= 0 ||
+            (model.isDashing() && save.isCharmEquipped(Charm.SHARP_SHADOW.ordinal())))
+            return;
+
+        Music.HERO_DAMAGE.getPlayer().run();
+
+        model.setHealth(model.getHealth() - damage);
+        interruptHealing();
+
+        if (model.getHealth() <= 0) {
+            model.setDead(true);
+            model.setDeathTimer(1.44f);
+            model.setVelocityX(0);
+            model.setVelocityY(0);
+            Music.HERO_DEATH.getPlayer().run();
+            return;
+        }
+
+        model.setInvulnerabilityTimer(0.5f);
+        model.setKnockbackTimer(0.15f);
+
+        float pushDirection = (model.getCharPos().x + PlayerModel.getCharWidth() / 2f > sourceCenterX) ? 1 : -1;
+        model.setVelocityX(pushDirection * PlayerModel.getKnockbackVelocity());
+    }
 }

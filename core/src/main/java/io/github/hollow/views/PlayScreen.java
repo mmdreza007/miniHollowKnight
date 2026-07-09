@@ -20,7 +20,6 @@ import io.github.hollow.models.*;
 import io.github.hollow.models.enums.Charm;
 import io.github.hollow.models.enums.Music;
 import io.github.hollow.models.enums.Room;
-import io.github.hollow.models.enums.Text;
 import io.github.hollow.ui.UiManager;
 
 import java.util.Arrays;
@@ -135,6 +134,10 @@ public class PlayScreen implements Screen {
     private CrystalGuardianView crystalGuardianView;
     private CrystalLaserView crystalLaserView;
 
+    private ZoteModel zoteModel;
+    private ZoteView zoteView;
+    private ZoteDialogueOverlay zoteDialogue;
+
     public PlayScreen(Save save, int saveSlotId, Room room, String spawnPointName) {
         this.save = save;
         this.saveSlotId = saveSlotId;
@@ -199,8 +202,8 @@ public class PlayScreen implements Screen {
                     sound.getPlayer().stop();
                 }
             });
-        playController = new PlayController(mapHelper, spawnPointName, saveSlotId, playerModel, physicsController,
-            playerController, save);
+        playController = new PlayController(this, mapHelper, spawnPointName, saveSlotId, playerModel,
+            physicsController, playerController, save);
         playerController.setPlayController(playController);
 
         spriteBatch = new SpriteBatch();
@@ -249,6 +252,12 @@ public class PlayScreen implements Screen {
 
         uiCamera.position.set(VIEWPORT_WIDTH / 2, VIEWPORT_HEIGHT / 2, 0);
         uiCamera.update();
+
+        if (mapHelper.getZoteSpawnPoint() != null) {
+            zoteModel = new ZoteModel(mapHelper.getZoteSpawnPoint().x, mapHelper.getZoteSpawnPoint().y);
+            zoteView = new ZoteView();
+            zoteDialogue = new ZoteDialogueOverlay(uiViewport, save, saveSlotId);
+        }
 
         pauseOverlay = new PauseOverlay(uiViewport, new PauseOverlay.PauseMenuListener() {
             @Override
@@ -402,7 +411,9 @@ public class PlayScreen implements Screen {
         }
 
         boolean isPeeking = isInventoryOpen && inputProcessor.isInventoryHeldDown();
-        boolean gameStopped = isPaused || (isInventoryOpen && !isPeeking) || itemPickupOverlay.isRevealVisible();
+        boolean isZoteDialogActive = zoteDialogue != null && zoteDialogue.isActive();
+        boolean gameStopped = isPaused || (isInventoryOpen && !isPeeking) || itemPickupOverlay.isRevealVisible() ||
+            isZoteDialogActive;
 
         boolean interactPressed = inputProcessor.isMoveUp();
         boolean anyInputPressed = Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.ANY_KEY) || Gdx.input.isTouched();
@@ -414,10 +425,8 @@ public class PlayScreen implements Screen {
         }
         else if (!isPaused && !isInventoryOpen) {
             nearbyPickup = playController.getNearbyUncollectedPickup(playerModel.getBounds(), save);
-
             if (nearbyPickup != null) {
                 itemPickupOverlay.showPrompt(KeybindManager.getControlString("KEY_UP"));
-
                 if (interactPressed && !wasInteractPressed) {
                     charmController.unlockCharm(nearbyPickup.getCharm().ordinal());
                     itemPickupOverlay.showReveal(nearbyPickup.getCharm());
@@ -426,6 +435,26 @@ public class PlayScreen implements Screen {
             }
             else {
                 itemPickupOverlay.hidePrompt();
+            }
+        }
+
+        if (zoteModel != null) {
+            if (isZoteDialogActive) {
+                zoteDialogue.update(delta);
+                zoteModel.addStateTime(delta);
+                stateTime += delta;
+                for(EnemyModel enemy : playController.getAllEnemies())
+                    enemy.setStateTime(enemy.getStateTime() + delta);
+            }
+            else if (!gameStopped) {
+                if (!zoteModel.isAggro() && playerModel.getBounds().overlaps(zoteModel.getBounds())) {
+                    itemPickupOverlay.showPrompt(KeybindManager.getControlString("KEY_UP"));
+                    if (interactPressed && !wasInteractPressed) {
+                        zoteDialogue.startDialogue(zoteModel);
+                    }
+                }
+                ZoteController.update(delta, zoteModel, playerModel, playController.getSolidRectangles(save),
+                    physicsController, mapWidthPx);
             }
         }
 
@@ -448,95 +477,94 @@ public class PlayScreen implements Screen {
 
         ScreenUtils.clear(0.04f, 0.05f, 0.12f, 1f);
 
-        if(!gameStopped) {
-            renderer.setView(camera);
-            renderer.render(backgroundLayers);
-            renderer.render(closeBackgroundLayers);
+        renderer.setView(camera);
+        renderer.render(backgroundLayers);
+        renderer.render(closeBackgroundLayers);
 
-            spriteBatch.setProjectionMatrix(camera.combined);
-            spriteBatch.begin();
+        spriteBatch.setProjectionMatrix(camera.combined);
+        spriteBatch.begin();
 
-            for (int i = 0; i < playController.getBreakableWalls().size(); i++) {
-                int id = playController.getBreakableWalls().get(i).getId();
-                Rectangle rectangle = playController.getBreakableWallsRectangles().get(i);
-
-                if (!isPaused) {
-                    wallOffsetAmounts[i] = Math.max(0, wallOffsetAmounts[i] - 120 * delta);
-                }
-                float currentOffset = wallOffsetAmounts[i] * wallOffsetDirs[i];
-
-                if (!save.getBrokenWalls(id)) {
-                    spriteBatch.draw(breakableWallTexture, rectangle.x - 20 + currentOffset, rectangle.y,
-                        rectangle.width + 50, rectangle.height);
-                }
-                else {
-                    spriteBatch.draw(ruinedWallTexture, rectangle.x - 10, rectangle.y,
-                        rectangle.width + 20, 60);
-                }
+        for (int i = 0; i < playController.getBreakableWalls().size(); i++) {
+            int id = playController.getBreakableWalls().get(i).getId();
+            Rectangle rectangle = playController.getBreakableWallsRectangles().get(i);
+            if (!isPaused) {
+                wallOffsetAmounts[i] = Math.max(0, wallOffsetAmounts[i] - 120 * delta);
             }
-
-            drawAnimations(delta);
-
-            drawMosquito(delta);
-
-            drawHusk(delta);
-
-            drawTiktik(delta);
-
-            drawCrystalGuardian(delta);
-
-            drawFireballs();
-
-            drawScreams();
-
-            drawCrystalLasers();
-
-            spriteBatch.end();
-
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            shapeRenderer.setColor(Color.WHITE);
-            for (ItemPickupModel pickup : playController.getItemPickups()) {
-                if (!save.isCharmUnlocked(pickup.getCharm().ordinal())) {
-                    shapeRenderer.circle(pickup.getPosition().x, pickup.getPosition().y, ItemPickupModel.getRadius(), 32);
-                }
+            float currentOffset = wallOffsetAmounts[i] * wallOffsetDirs[i];
+            if (!save.getBrokenWalls(id)) {
+                spriteBatch.draw(breakableWallTexture, rectangle.x - 20 + currentOffset, rectangle.y, rectangle.width + 50, rectangle.height);
+            } else {
+                spriteBatch.draw(ruinedWallTexture, rectangle.x - 10, rectangle.y, rectangle.width + 20, 60);
             }
-            shapeRenderer.end();
-
-            renderer.render(mainLayers);
-
-            for (int i = 0; i < playController.getBreakableWalls().size(); i++) {
-                int wallId = secretRoomLayersWallId[i];
-                int layerId = secretRoomLayers[i];
-
-                if (save.getBrokenWalls(wallId) && !isPaused) {
-                    secretRoomOpacity[i] = Math.max(0, secretRoomOpacity[i] - 5.5f * delta);
-                }
-
-                if (secretRoomOpacity[i] > 0) {
-                    MapLayer secretLayer = tiledMap.getLayers().get(layerId);
-                    if (secretLayer != null) {
-                        secretLayer.setOpacity(secretRoomOpacity[i]);
-                        renderer.render(new int[]{layerId});
-                    }
-                }
-            }
-
-            spriteBatch.begin();
-
-            for (int i = activeEffects.size - 1; i >= 0; i--) {
-                ParticleEffect effect = activeEffects.get(i);
-                effect.update(delta);
-                effect.draw(spriteBatch);
-
-                if (effect.isComplete()) {
-                    effect.dispose();
-                    activeEffects.removeIndex(i);
-                }
-            }
-
-            spriteBatch.end();
         }
+
+        float animationDelta = (isPaused || (isInventoryOpen && !isPeeking)) ? 0 : delta;
+
+        drawAnimations(animationDelta);
+
+        drawMosquito(animationDelta);
+
+        drawHusk(animationDelta);
+
+        drawTiktik(animationDelta);
+
+        drawCrystalGuardian(animationDelta);
+
+        drawFireballs();
+
+        drawScreams();
+
+        drawCrystalLasers();
+
+        if (zoteModel != null) {
+            zoteView.draw(spriteBatch, zoteModel);
+        }
+
+        spriteBatch.end();
+
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(Color.WHITE);
+        for (ItemPickupModel pickup : playController.getItemPickups()) {
+            if (!save.isCharmUnlocked(pickup.getCharm().ordinal())) {
+                shapeRenderer.circle(pickup.getPosition().x, pickup.getPosition().y, ItemPickupModel.getRadius(), 32);
+            }
+        }
+        shapeRenderer.end();
+
+        renderer.render(mainLayers);
+
+        for (int i = 0; i < playController.getBreakableWalls().size(); i++) {
+            int wallId = secretRoomLayersWallId[i];
+            int layerId = secretRoomLayers[i];
+
+            if (save.getBrokenWalls(wallId) && !isPaused) {
+                secretRoomOpacity[i] = Math.max(0, secretRoomOpacity[i] - 5.5f * delta);
+            }
+
+            if (secretRoomOpacity[i] > 0) {
+                MapLayer secretLayer = tiledMap.getLayers().get(layerId);
+                if (secretLayer != null) {
+                    secretLayer.setOpacity(secretRoomOpacity[i]);
+                    renderer.render(new int[]{layerId});
+                }
+            }
+        }
+
+        spriteBatch.begin();
+
+        for (int i = activeEffects.size - 1; i >= 0; i--) {
+            ParticleEffect effect = activeEffects.get(i);
+            effect.update(animationDelta);
+            effect.draw(spriteBatch);
+
+            if (effect.isComplete()) {
+                effect.dispose();
+                activeEffects.removeIndex(i);
+            }
+        }
+
+        spriteBatch.end();
 
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -551,55 +579,68 @@ public class PlayScreen implements Screen {
 //                playerModel.getActiveWeaponHitbox().width, playerModel.getActiveWeaponHitbox().height);
 //        }
 
-        for (MosquitoModel mosquito : playController.getMosquitoes()) {
-            if (mosquito.getCurrentState() == MosquitoModel.State.DEATH_AIR ||
-                mosquito.getCurrentState() == MosquitoModel.State.DEATH_LAND) {
-                shapeRenderer.setColor(Color.ORANGE);
-            } else if (mosquito.getCurrentState() == MosquitoModel.State.ATTACK) {
-                shapeRenderer.setColor(Color.RED);
-            } else {
-                shapeRenderer.setColor(Color.YELLOW);
-            }
-
-            float paddingX = mosquito.getBounds().width * 0.35f;
-            float paddingY = mosquito.getBounds().height * 0.35f;
-
-            shapeRenderer.rect(
-                mosquito.getBounds().x + paddingX,
-                mosquito.getBounds().y + paddingY,
-                mosquito.getBounds().width - (paddingX * 2),
-                mosquito.getBounds().height - (paddingY * 2)
-            );
-        }
+//        for (MosquitoModel mosquito : playController.getMosquitoes()) {
+//            if (mosquito.getCurrentState() == MosquitoModel.State.DEATH_AIR ||
+//                mosquito.getCurrentState() == MosquitoModel.State.DEATH_LAND) {
+//                shapeRenderer.setColor(Color.ORANGE);
+//            } else if (mosquito.getCurrentState() == MosquitoModel.State.ATTACK) {
+//                shapeRenderer.setColor(Color.RED);
+//            } else {
+//                shapeRenderer.setColor(Color.YELLOW);
+//            }
+//
+//            float paddingX = mosquito.getBounds().width * 0.35f;
+//            float paddingY = mosquito.getBounds().height * 0.35f;
+//
+//            shapeRenderer.rect(
+//                mosquito.getBounds().x + paddingX,
+//                mosquito.getBounds().y + paddingY,
+//                mosquito.getBounds().width - (paddingX * 2),
+//                mosquito.getBounds().height - (paddingY * 2)
+//            );
+//        }
 //
 //        shapeRenderer.setColor(Color.YELLOW);
 //        for(Rectangle rectangle : playController.getBreakableWallsRectangles()) {
 //            shapeRenderer.rect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
 //        }
 //
-
-        for (HuskModel husk : playController.getHusks()) {
-            Rectangle hitbox = husk.getHitbox();
-            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
-        }
-
-        for (TiktikModel tiktik : playController.getTiktiks()) {
-            Rectangle hitbox = tiktik.getHitbox();
-            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
-        }
-
-        for (CrystalGuardianModel guardian : playController.getCrystalGuardians()) {
-            Rectangle hitbox = guardian.getHitbox();
-            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
-        }
+//
+//        for (HuskModel husk : playController.getHusks()) {
+//            Rectangle hitbox = husk.getHitbox();
+//            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+//        }
+//
+//        for (TiktikModel tiktik : playController.getTiktiks()) {
+//            Rectangle hitbox = tiktik.getHitbox();
+//            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+//        }
+//
+//        for (CrystalGuardianModel guardian : playController.getCrystalGuardians()) {
+//            Rectangle hitbox = guardian.getHitbox();
+//            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+//        }
+//
+//        if(mapHelper.getZoteSpawnPoint() != null) {
+//            Rectangle hitbox = zoteModel.getHitbox();
+//            shapeRenderer.rect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+//
+//            shapeRenderer.setColor(Color.GREEN);
+//            Rectangle bound = zoteModel.getBounds();
+//            shapeRenderer.rect(bound.x, bound.y, bound.width, bound.height);
+//
+//            shapeRenderer.point(zoteModel.getPosition().x, zoteModel.getPosition().y, 0);
+//        }
 
         shapeRenderer.end();
 
         spriteBatch.setProjectionMatrix(uiCamera.combined);
         shapeRenderer.setProjectionMatrix(uiCamera.combined);
 
-        if(!gameStopped) {
-            hud.render(spriteBatch, shapeRenderer, playerModel, isPaused ? 0 : delta);
+        hud.render(spriteBatch, shapeRenderer, playerModel, isPaused ? 0 : delta);
+
+        if (zoteDialogue != null) {
+            zoteDialogue.draw(spriteBatch, shapeRenderer);
         }
 
         pauseOverlay.updateAndDraw(delta);
@@ -1027,9 +1068,19 @@ public class PlayScreen implements Screen {
         if (itemPickupOverlay != null) {
             itemPickupOverlay.dispose();
         }
+
+        if (zoteDialogue != null) {
+            zoteDialogue.dispose();
+        }
     }
 
     public void resetStateTime() {
         this.stateTime = 0f;
+    }
+
+
+
+    public ZoteModel getZoteModel() {
+        return zoteModel;
     }
 }
