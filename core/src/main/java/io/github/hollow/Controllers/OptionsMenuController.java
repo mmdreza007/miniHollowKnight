@@ -1,14 +1,29 @@
 package io.github.hollow.Controllers;
 
+import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
+import io.github.hollow.models.enums.Music;
+import io.github.hollow.navigation.ScreenRouter;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.*;
 
+import java.util.Arrays;
+import java.util.List;
+
 public class OptionsMenuController {
     private final ButtonMenuModel model;
+    private final AppModel appModel;
+    private final ScreenRouter router;
 
-    public OptionsMenuController(ButtonMenuModel model) {
+    public OptionsMenuController(ButtonMenuModel model, AppModel appModel, ScreenRouter router) {
         this.model = model;
+        this.appModel = appModel;
+        this.router = router;
+    }
+
+    public void initializeMenu() {
+        appModel.setCurrentMusic(Music.MAIN_MENU_MUSIC);
+        appModel.getCurrentMusic().getPlayer().run();
     }
 
     public void handleHover(int buttonId) {
@@ -18,24 +33,37 @@ public class OptionsMenuController {
     public void handleClicking(int buttonId) {
         switch (buttonId) {
             case 0:
-                UiManager.setScreen(new GameOptionsScreen());
+                router.navigateToGameOptions();
                 break;
             case 1:
-                UiManager.setScreen(new AudioOptionsScreen());
+                router.navigateToAudioOptions();
                 break;
             case 2:
-                UiManager.setScreen(new VideoOptionsScreen());
+                router.navigateToVideoOptions();
                 break;
             case 3:
-                UiManager.setScreen(new KeyboardOptionScreen());
+                router.navigateToKeyboardOptions();
                 break;
             case 4:
-                UiManager.setScreen(new MainMenuScreen());
+                router.navigateToMainMenu();
                 break;
         }
     }
 
     public int getHovered() {
         return model.getHoveredButton();
+    }
+
+    public List<String> getMenuNames() {
+        return model.getMenuNames();
+    }
+
+    public String getLocalizedButtonName(int index) {
+        String key = model.getMenuNames().get(index);
+        return LanguageController.getText(key);
+    }
+
+    public String getLocalizedTitle() {
+        return LanguageController.getText("optionsTitle");
     }
 }

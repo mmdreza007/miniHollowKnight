@@ -1,79 +1,39 @@
 package io.github.hollow.views;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.ParticleEffect;
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.scenes.scene2d.*;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.hollow.Controllers.LanguageController;
 import io.github.hollow.Controllers.OptionsMenuController;
 import io.github.hollow.models.AppModel;
-import io.github.hollow.models.ButtonMenuModel;
-import io.github.hollow.models.enums.Music;
-import io.github.hollow.ui.MenuPointer;
 import io.github.hollow.ui.TopMenuDivider;
 
-import java.util.Arrays;
 import java.util.List;
 
-public class OptionsMenuScreen implements Screen {
-    private final ButtonMenuModel model;
+public class OptionsMenuScreen extends BaseMenuScreen {
     private final OptionsMenuController controller;
 
-    private Texture blankTexture;
-    private float blackOverlayAlpha = 0;
-
-    private Stage stage;
-    private Texture backgroundTexture;
     private BitmapFont font;
     private BitmapFont titleFont;
-
-    private ParticleEffect particleEffect;
-
     private Label menuTitle;
-    private TextButton[] buttons;
-
-    private MenuPointer[] leftPointers;
-    private MenuPointer[] rightPointers;
-
     private TopMenuDivider divider;
 
-    private final Vector2 stageCoords = new Vector2();
-
-    public OptionsMenuScreen() {
-        this.model = new ButtonMenuModel(
-            Arrays.asList("gameOptionsBtn", "audioOptionsBtn", "videoOptionsBtn", "keyboardOptionsBtn", "backBtn")
-        );
-        this.controller = new OptionsMenuController(this.model);
+    public OptionsMenuScreen(OptionsMenuController controller, AppModel appModel) {
+        super(appModel);
+        this.controller = controller;
     }
 
     @Override
-    public void show() {
-        AppModel.getInstance().setCurrentMusic(Music.MAIN_MENU_MUSIC);
-        AppModel.getInstance().getCurrentMusic().getPlayer().run();
-
+    protected void buildUI() {
         font = new BitmapFont(Gdx.files.internal("font/tarjan.fnt"));
         titleFont = new BitmapFont(Gdx.files.internal("font/titleFont.fnt"));
-
-        stage = new Stage(new ScreenViewport());
-        Gdx.input.setInputProcessor(stage);
-
-        Stack stack = new Stack();
-        stack.setFillParent(true);
-
-        backgroundTexture = new Texture(Gdx.files.internal("background/blue.jpg"));
-        Image background = new Image(backgroundTexture);
-
-        stack.add(background);
 
         TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
         buttonStyle.font = font;
@@ -92,20 +52,20 @@ public class OptionsMenuScreen implements Screen {
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = titleFont;
         labelStyle.fontColor = Color.WHITE;
-        menuTitle = new Label(LanguageController.getText("optionsTitle"), labelStyle);
+
+        menuTitle = new Label(controller.getLocalizedTitle(), labelStyle);
         menuTable.add(menuTitle).center().row();
 
         divider = new TopMenuDivider("decorations", 9, 0.03f);
         menuTable.add(divider).size(1000, 64).center().row();
 
-        List<String> buttonNames = model.getMenuNames();
+        List<String> buttonNames = controller.getMenuNames();
         buttons = new TextButton[buttonNames.size()];
-        leftPointers = new MenuPointer[buttonNames.size()];
-        rightPointers = new MenuPointer[buttonNames.size()];
 
         for (int i = 0; i < buttonNames.size(); i++) {
             final int id = i;
-            buttons[i] = new TextButton(LanguageController.getText(buttonNames.get(i)), buttonStyle);
+
+            buttons[i] = new TextButton(controller.getLocalizedButtonName(id), buttonStyle);
 
             buttons[i].addListener(new InputListener() {
                 @Override
@@ -118,8 +78,8 @@ public class OptionsMenuScreen implements Screen {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     for (int j = 0; j < buttons.length; j++) {
-                        leftPointers[j].setVisible(false);
-                        rightPointers[j].setVisible(false);
+                        if (leftPointers != null && leftPointers[j] != null) leftPointers[j].setVisible(false);
+                        if (rightPointers != null && rightPointers[j] != null) rightPointers[j].setVisible(false);
 
                         buttons[j].addAction(Actions.fadeOut(0.2f));
                     }
@@ -136,135 +96,25 @@ public class OptionsMenuScreen implements Screen {
 
             if(i == 4) {
                 backBtnWrapper.add(buttons[i]).center().bottom().padBottom(100);
-            }
-            else {
+            } else {
                 menuTable.add(buttons[i]).center().bottom().row();
             }
-
-            leftPointers[i] = new MenuPointer("pointer", 10, 0.02f);
-            leftPointers[i].setSize(32, 32);
-
-            rightPointers[i] = new MenuPointer("pointer", 10, 0.02f);
-            rightPointers[i].setSize(32, 32);
-            rightPointers[i].setFlipX(true);
         }
 
         stack.add(menuTable);
         stack.add(backBtnWrapper);
-        stage.addActor(stack);
-
-        for (int i = 0; i < buttonNames.size(); i++) {
-            stage.addActor(leftPointers[i]);
-            stage.addActor(rightPointers[i]);
-        }
-
-        stage.act(0);
-
-        particleEffect = new ParticleEffect();
-        particleEffect.load(
-            Gdx.files.internal("particles/void_particles.p"),
-            Gdx.files.internal("particles")
-        );
-        particleEffect.setPosition(Gdx.graphics.getWidth() / 2f, Gdx.graphics.getHeight() / 2f);
-        particleEffect.start();
-
-        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.WHITE);
-        pixmap.fill();
-        blankTexture = new Texture(pixmap);
-        pixmap.dispose();
     }
 
     @Override
-    public void render(float delta) {
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
-        particleEffect.update(delta);
-        stage.act(delta);
-
-        stage.draw();
-
-        stage.getBatch().setProjectionMatrix(stage.getCamera().combined);
-        stage.getBatch().begin();
-        particleEffect.draw(stage.getBatch());
-
-        blackOverlayAlpha = 1 - AppModel.getInstance().getBrightness();
-
-        stage.getBatch().setColor(0, 0, 0, blackOverlayAlpha);
-        stage.getBatch().draw(blankTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        stage.getBatch().setColor(Color.WHITE);
-
-        stage.getBatch().end();
-
-        int activeId = model.getHoveredButton();
-
-        for(int i = 0; i < buttons.length; i++) {
-            TextButton button = buttons[i];
-
-            stageCoords.set(0, 0);
-            button.localToStageCoordinates(stageCoords);
-
-            leftPointers[i].setPosition(
-                stageCoords.x - leftPointers[i].getWidth() - 15,
-                stageCoords.y + button.getHeight() / 2 - leftPointers[i].getHeight() / 2
-            );
-
-            rightPointers[i].setPosition(
-                stageCoords.x + button.getWidth() + 15,
-                stageCoords.y + button.getHeight() / 2 - rightPointers[i].getHeight() / 2
-            );
-
-            if(i == activeId) {
-                leftPointers[i].animateIn();
-                rightPointers[i].animateIn();
-            }
-            else {
-                leftPointers[i].animateOut();
-                rightPointers[i].animateOut();
-            }
-        }
-    }
-
-    @Override
-    public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
-        if(particleEffect != null) {
-            particleEffect.setPosition(width / 2f, height / 2f);
-        }
-    }
-
-    @Override
-    public void pause() {
-
-    }
-
-    @Override
-    public void resume() {
-
-    }
-
-    @Override
-    public void hide() {
-
+    protected int getHoveredButtonId() {
+        return controller.getHovered();
     }
 
     @Override
     public void dispose() {
-        stage.dispose();
-        if (backgroundTexture != null)
-            backgroundTexture.dispose();
-        if (font != null)
-            font.dispose();
-        if(particleEffect != null)
-            particleEffect.dispose();
-        if(blankTexture != null)
-            blankTexture.dispose();
-        for (int i = 0; i < buttons.length; i++) {
-            leftPointers[i].dispose();
-            rightPointers[i].dispose();
-        }
-        if(divider != null)
-            divider.dispose();
+        super.dispose();
+        if (font != null) font.dispose();
+        if (titleFont != null) titleFont.dispose();
+        if (divider != null) divider.dispose();
     }
 }

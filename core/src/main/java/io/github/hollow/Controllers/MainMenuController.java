@@ -4,22 +4,28 @@ import com.badlogic.gdx.Gdx;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.models.enums.Music;
+import io.github.hollow.navigation.ScreenRouter;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.OptionsMenuScreen;
 import io.github.hollow.views.StartGameScreen;
 
+import java.util.Arrays;
 import java.util.List;
 
 public class MainMenuController {
     private final ButtonMenuModel model;
+    private final AppModel appModel;
+    private final ScreenRouter router;
 
-    public MainMenuController(ButtonMenuModel model) {
+    public MainMenuController(ButtonMenuModel model, AppModel appModel, ScreenRouter router) {
         this.model = model;
+        this.appModel = appModel;
+        this.router = router;
     }
 
     public void initializeMenu() {
-        AppModel.getInstance().setCurrentMusic(Music.MAIN_MENU_MUSIC);
-        AppModel.getInstance().getCurrentMusic().getPlayer().run();
+        appModel.setCurrentMusic(Music.MAIN_MENU_MUSIC);
+        appModel.getCurrentMusic().getPlayer().run();
     }
 
     public void setHovered(int buttonId) {
@@ -32,10 +38,6 @@ public class MainMenuController {
 
     public void onStartGameClicked() {
         UiManager.setScreen(new StartGameScreen());
-    }
-
-    public void onOptionsClicked() {
-        UiManager.setScreen(new OptionsMenuScreen());
     }
 
     public void onQuitClicked() {
@@ -53,7 +55,7 @@ public class MainMenuController {
                 onStartGameClicked();
                 break;
             case 1:
-                onOptionsClicked();
+                router.navigateToOptions();
                 break;
             case 2:
                 break;
