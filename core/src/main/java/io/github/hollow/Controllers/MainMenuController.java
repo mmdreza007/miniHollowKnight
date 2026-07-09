@@ -36,10 +36,6 @@ public class MainMenuController {
         return model.getHoveredButton();
     }
 
-    public void onStartGameClicked() {
-        UiManager.setScreen(new StartGameScreen());
-    }
-
     public void onQuitClicked() {
         Gdx.app.exit();
     }
@@ -52,7 +48,7 @@ public class MainMenuController {
     public void handleClicking(int buttonId) {
         switch (buttonId) {
             case 0:
-                onStartGameClicked();
+                router.navigateToStartGame();
                 break;
             case 1:
                 router.navigateToOptions();

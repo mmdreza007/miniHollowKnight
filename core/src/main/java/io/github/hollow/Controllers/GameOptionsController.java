@@ -3,14 +3,17 @@ package io.github.hollow.Controllers;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.models.enums.Language;
-import io.github.hollow.ui.UiManager;
-import io.github.hollow.views.OptionsMenuScreen;
+import io.github.hollow.navigation.ScreenRouter;
 
 public class GameOptionsController {
     private final ButtonMenuModel model;
+    private final AppModel appModel;
+    private final ScreenRouter router;
 
-    public GameOptionsController(ButtonMenuModel model) {
+    public GameOptionsController(ButtonMenuModel model, AppModel appModel, ScreenRouter router) {
         this.model = model;
+        this.appModel = appModel;
+        this.router = router;
     }
 
     public void handleHover(int buttonId) {
@@ -20,24 +23,28 @@ public class GameOptionsController {
     public void handleClicking(int buttonId) {
         switch (buttonId) {
             case 0:
-                AppModel.getInstance().setCurrentLanguage(AppModel.getInstance().getCurrentLanguage().nextLanguage());
+                appModel.setCurrentLanguage(appModel.getCurrentLanguage().nextLanguage());
                 break;
             case 1:
-                AppModel.getInstance().setShowAchievement(!AppModel.getInstance().isShowAchievement());
+                appModel.setShowAchievement(!appModel.isShowAchievement());
                 break;
             case 2:
-                AppModel.getInstance().setCurrentLanguage(Language.ENGLISH);
-                AppModel.getInstance().setShowAchievement(true);
+                appModel.setCurrentLanguage(Language.ENGLISH);
+                appModel.setShowAchievement(true);
                 break;
             case 3:
-                UiManager.setScreen(new OptionsMenuScreen());
-                break;
+                router.navigateToOptions();
+                return;
         }
 
-        AppModel.getInstance().save();
+        appModel.save();
     }
 
     public int getHovered() {
         return model.getHoveredButton();
+    }
+
+    public ButtonMenuModel getModel() {
+        return model;
     }
 }

@@ -1,5 +1,6 @@
 package io.github.hollow.navigation;
 
+import io.github.hollow.Controllers.GameOptionsController;
 import io.github.hollow.Controllers.MainMenuController;
 import io.github.hollow.Controllers.OptionsMenuController;
 import io.github.hollow.Controllers.StartGameController;
@@ -29,7 +30,13 @@ public class GameScreenRouter implements ScreenRouter {
 
     @Override
     public void navigateToGameOptions() {
-        UiManager.setScreen(new GameOptionsScreen());
+        ButtonMenuModel model = new ButtonMenuModel(
+            Arrays.asList("languageBtn", "showAchievementBtn", "resetBtn", "backBtn")
+        );
+        GameOptionsController controller = new GameOptionsController(model, appModel, this);
+
+        GameOptionsScreen screen = new GameOptionsScreen(controller, appModel);
+        UiManager.setScreen(screen);
     }
 
     @Override
