@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -26,7 +27,7 @@ public abstract class BaseMenuScreen extends ScreenAdapter {
     private Texture blankTexture;
     private ParticleEffect particleEffect;
 
-    protected TextButton[] buttons;
+    protected Button[] buttons;
     protected MenuPointer[] leftPointers;
     protected MenuPointer[] rightPointers;
 
