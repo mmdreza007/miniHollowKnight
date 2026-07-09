@@ -1,9 +1,8 @@
-package io.github.hollow.views;
+package io.github.hollow.Controllers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Preferences;
-import io.github.hollow.Controllers.LanguageController;
 
 public class KeybindManager {
     private static final String PREF_NAME = "gameKeybinds";

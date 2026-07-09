@@ -1,7 +1,6 @@
 package io.github.hollow.Controllers;
 
 import com.badlogic.gdx.InputProcessor;
-import io.github.hollow.views.KeybindManager;
 
 public class GameInputProcessor implements InputProcessor {
     private boolean moveLeft = false;

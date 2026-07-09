@@ -1,8 +1,8 @@
 package io.github.hollow.views;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
+import io.github.hollow.Controllers.KeybindManager;
 
 public class RebindInputProcessor extends InputAdapter {
     private String keyName;

@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.hollow.Controllers.KeybindManager;
 import io.github.hollow.Controllers.LanguageController;
 import io.github.hollow.Controllers.OptionsMenuController;
 import io.github.hollow.models.AppModel;

@@ -1,9 +1,6 @@
 package io.github.hollow.navigation;
 
-import io.github.hollow.Controllers.GameOptionsController;
-import io.github.hollow.Controllers.MainMenuController;
-import io.github.hollow.Controllers.OptionsMenuController;
-import io.github.hollow.Controllers.StartGameController;
+import io.github.hollow.Controllers.*;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
 import io.github.hollow.models.Save;
@@ -41,12 +38,22 @@ public class GameScreenRouter implements ScreenRouter {
 
     @Override
     public void navigateToAudioOptions() {
-        UiManager.setScreen(new AudioOptionsScreen());
+        ButtonMenuModel model = new ButtonMenuModel(
+            Arrays.asList("resetBtn", "backBtn")
+        );
+        AudioOptionsController controller = new AudioOptionsController(model, appModel, this);
+        AudioOptionsScreen screen = new AudioOptionsScreen(controller, appModel);
+        UiManager.setScreen(screen);
     }
 
     @Override
     public void navigateToVideoOptions() {
-        UiManager.setScreen(new VideoOptionsScreen());
+        ButtonMenuModel model = new ButtonMenuModel(
+            Arrays.asList("resetBtn", "backBtn")
+        );
+        VideoOptionsController controller = new VideoOptionsController(model, appModel, this);
+        VideoOptionsScreen screen = new VideoOptionsScreen(controller, appModel);
+        UiManager.setScreen(screen);
     }
 
     @Override
