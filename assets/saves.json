@@ -6,8 +6,8 @@
     "brokenWalls" : [ true ],
     "deathCount" : 0,
     "killCount" : 0,
-    "unlockedCharms" : [ true, false, true, true, false, true, true, true ],
-    "equippedCharms" : [ true, false, true, false, false, false, true, false ]
+    "unlockedCharms" : [ true, true, true, true, true, true, true, true ],
+    "equippedCharms" : [ false, false, false, false, false, false, false, false ]
   }, {
     "lastBench" : "SPAWN",
     "gameDuration" : 0.0,
@@ -30,7 +30,7 @@
   "musicVolume" : 1.0,
   "soundVolume" : 1.0,
   "masterVolume" : 0.53,
-  "currentMusic" : "MAIN_MENU_MUSIC",
+  "currentMusic" : "CROSSROADS",
   "showAchievement" : true,
   "brightness" : 1.0,
   "currentLanguage" : "ENGLISH"

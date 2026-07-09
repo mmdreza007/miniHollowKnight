@@ -23,6 +23,9 @@ public class GameInputProcessor implements InputProcessor {
     private boolean inventory = false;
     private boolean inventoryHeldDown = false;
 
+    private boolean moveUpHeldDown = false;
+    private boolean interact = false;
+
     public GameInputProcessor() {
         KeybindManager.loadKeybinds();
     }
@@ -40,6 +43,10 @@ public class GameInputProcessor implements InputProcessor {
         }
         else if(checkInput(inputCode, isMouse, KeybindManager.MOVE_UP, KeybindManager.MOVE_UP_IS_MOUSE)) {
             moveUp = isPressed;
+            if (isPressed && !moveUpHeldDown) {
+                interact = true;
+            }
+            moveUpHeldDown = isPressed;
         }
         else if(checkInput(inputCode, isMouse, KeybindManager.MOVE_DOWN, KeybindManager.MOVE_DOWN_IS_MOUSE)) {
             moveDown = isPressed;
@@ -141,6 +148,14 @@ public class GameInputProcessor implements InputProcessor {
         return inventoryHeldDown;
     }
 
+    public boolean isInteract() {
+        if (interact) {
+            interact = false;
+            return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean keyDown(int keycode) {
         handleInputState(keycode, false, true);
@@ -209,5 +224,8 @@ public class GameInputProcessor implements InputProcessor {
 
         inventory = false;
         inventoryHeldDown = false;
+
+        moveUpHeldDown = false;
+        interact = false;
     }
 }

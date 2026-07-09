@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="600" height="400" tilewidth="8" tileheight="8" infinite="0" nextlayerid="5" nextobjectid="54">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="600" height="400" tilewidth="8" tileheight="8" infinite="0" nextlayerid="5" nextobjectid="55">
  <tileset firstgid="1" source="city_floor.tsx"/>
  <layer id="4" name="background" width="600" height="400">
   <data encoding="csv">
@@ -1264,63 +1264,63 @@
     <property name="battleRoom" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="18" name="enemySpawn" x="1524" y="2334">
+  <object id="18" name="enemySpawn" x="1726" y="2446">
    <properties>
     <property name="battleRoom" value="battleRoom0"/>
     <property name="enemyType" value="mosquito"/>
    </properties>
    <point/>
   </object>
-  <object id="19" name="enemySpawn" x="2910" y="2324">
+  <object id="19" name="enemySpawn" x="2740" y="2442">
    <properties>
     <property name="battleRoom" value="battleRoom0"/>
     <property name="enemyType" value="mosquito"/>
    </properties>
    <point/>
   </object>
-  <object id="20" name="enemySpawn" x="2782" y="2754">
+  <object id="20" name="enemySpawn" x="2680" y="2772">
    <properties>
     <property name="battleRoom" value="battleRoom0"/>
     <property name="enemyType" value="husk"/>
    </properties>
    <point/>
   </object>
-  <object id="21" name="enemySpawn" x="2158" y="1364">
+  <object id="21" name="enemySpawn" x="2208" y="1504">
    <properties>
     <property name="battleRoom" value="battleRoom1"/>
     <property name="enemyType" value="mosquito"/>
    </properties>
    <point/>
   </object>
-  <object id="23" name="enemySpawn" x="2922" y="1836">
+  <object id="23" name="enemySpawn" x="2850" y="1882">
    <properties>
     <property name="battleRoom" value="battleRoom1"/>
     <property name="enemyType" value="husk"/>
    </properties>
    <point/>
   </object>
-  <object id="24" name="enemySpawn" x="1596" y="1828">
+  <object id="24" name="enemySpawn" x="1788" y="1860">
    <properties>
     <property name="battleRoom" value="battleRoom1"/>
     <property name="enemyType" value="husk"/>
    </properties>
    <point/>
   </object>
-  <object id="25" name="enemySpawn" x="1544" y="494">
+  <object id="25" name="enemySpawn" x="1768" y="534">
    <properties>
     <property name="battleRoom" value="battleRoom2"/>
     <property name="enemyType" value="mosquito"/>
    </properties>
    <point/>
   </object>
-  <object id="26" name="enemySpawn" x="2930" y="484">
+  <object id="26" name="enemySpawn" x="2678" y="526">
    <properties>
     <property name="battleRoom" value="battleRoom2"/>
     <property name="enemyType" value="mosquito"/>
    </properties>
    <point/>
   </object>
-  <object id="27" name="enemySpawn" x="2824" y="918">
+  <object id="27" name="enemySpawn" x="2714" y="956">
    <properties>
     <property name="battleRoom" value="battleRoom2"/>
     <property name="enemyType" value="crystallized"/>
@@ -1426,7 +1426,13 @@
    </properties>
    <point/>
   </object>
-  <object id="53" name="entrance0" x="126" y="2756">
+  <object id="53" name="entrance0" x="126" y="2812">
+   <point/>
+  </object>
+  <object id="54" name="npcSpawn" x="780" y="2868">
+   <properties>
+    <property name="npcName" value="zote"/>
+   </properties>
    <point/>
   </object>
  </objectgroup>

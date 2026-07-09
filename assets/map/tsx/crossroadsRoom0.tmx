@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="400" height="400" tilewidth="8" tileheight="8" infinite="0" nextlayerid="6" nextobjectid="23">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="400" height="400" tilewidth="8" tileheight="8" infinite="0" nextlayerid="6" nextobjectid="25">
  <properties>
   <property name="level" value="Crossroads1"/>
  </properties>
@@ -1677,7 +1677,7 @@
     <property name="solid" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="14" name="CrossRoadRoom0breakableWall0" x="2466.67" y="1230" width="137.333" height="458">
+  <object id="14" name="CrossRoadRoom0breakableWall0" x="2466.67" y="1242" width="137.333" height="436">
    <properties>
     <property name="type" value="breakableWall"/>
    </properties>
@@ -1705,6 +1705,20 @@
   <object id="22" name="enemySpawn" x="1242" y="2706">
    <properties>
     <property name="enemyType" value="husk"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="23" name="itemPickup" x="2038" y="1664">
+   <properties>
+    <property name="itemName" value="UNBREAKABLE_STRENGTH"/>
+    <property name="itemType" value="charm"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="24" name="itemPickup" x="2966" y="1670">
+   <properties>
+    <property name="itemName" value="VOID_HEART"/>
+    <property name="itemType" value="charm"/>
    </properties>
    <point/>
   </object>

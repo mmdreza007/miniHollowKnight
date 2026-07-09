@@ -61,6 +61,11 @@ public class PlayScreen implements Screen {
     private CharmInventoryOverlay charmInventoryOverlay;
     private CharmController charmController;
 
+    private ItemPickupOverlay itemPickupOverlay;
+    private ItemPickupModel nearbyPickup;
+    private boolean wasInteractPressed = false;
+    private boolean wasAnyInputPressed = false;
+
     private float stateTime = 0f;
     private float[] secretRoomOpacity;
     private float[] wallOffsetDirs;
@@ -262,6 +267,9 @@ public class PlayScreen implements Screen {
         charmController = new CharmController(save, saveSlotId);
         charmInventoryOverlay = new CharmInventoryOverlay(uiViewport, charmController);
 
+        itemPickupOverlay = new ItemPickupOverlay(uiViewport);
+        itemPickupOverlay.setListener(() -> Gdx.input.setInputProcessor(inputProcessor));
+
         activeEffects = new Array<>();
 
         huskView = new HuskView();
@@ -394,7 +402,35 @@ public class PlayScreen implements Screen {
         }
 
         boolean isPeeking = isInventoryOpen && inputProcessor.isInventoryHeldDown();
-        boolean gameStopped = isPaused || (isInventoryOpen && !isPeeking);
+        boolean gameStopped = isPaused || (isInventoryOpen && !isPeeking) || itemPickupOverlay.isRevealVisible();
+
+        boolean interactPressed = inputProcessor.isMoveUp();
+        boolean anyInputPressed = Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.ANY_KEY) || Gdx.input.isTouched();
+
+        if (itemPickupOverlay.isRevealVisible()) {
+            if (anyInputPressed && !wasAnyInputPressed) {
+                itemPickupOverlay.dismissReveal();
+            }
+        }
+        else if (!isPaused && !isInventoryOpen) {
+            nearbyPickup = playController.getNearbyUncollectedPickup(playerModel.getBounds(), save);
+
+            if (nearbyPickup != null) {
+                itemPickupOverlay.showPrompt(KeybindManager.getControlString("KEY_UP"));
+
+                if (interactPressed && !wasInteractPressed) {
+                    charmController.unlockCharm(nearbyPickup.getCharm().ordinal());
+                    itemPickupOverlay.showReveal(nearbyPickup.getCharm());
+                    nearbyPickup = null;
+                }
+            }
+            else {
+                itemPickupOverlay.hidePrompt();
+            }
+        }
+
+        wasInteractPressed = interactPressed;
+        wasAnyInputPressed = anyInputPressed;
 
         if(!gameStopped) {
             playController.update(delta, mapWidthPx, gameStopped);
@@ -456,6 +492,16 @@ public class PlayScreen implements Screen {
             drawCrystalLasers();
 
             spriteBatch.end();
+
+            shapeRenderer.setProjectionMatrix(camera.combined);
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+            shapeRenderer.setColor(Color.WHITE);
+            for (ItemPickupModel pickup : playController.getItemPickups()) {
+                if (!save.isCharmUnlocked(pickup.getCharm().ordinal())) {
+                    shapeRenderer.circle(pickup.getPosition().x, pickup.getPosition().y, ItemPickupModel.getRadius(), 32);
+                }
+            }
+            shapeRenderer.end();
 
             renderer.render(mainLayers);
 
@@ -558,6 +604,8 @@ public class PlayScreen implements Screen {
 
         pauseOverlay.updateAndDraw(delta);
         charmInventoryOverlay.updateAndDraw(delta);
+
+        itemPickupOverlay.updateAndDraw(spriteBatch, shapeRenderer);
     }
 
     public void spawnDustParticle(float x, float y, boolean isDestroyed, int attackDirection, int wallId) {
@@ -923,6 +971,7 @@ public class PlayScreen implements Screen {
         uiViewport.update(width, height, false);
         pauseOverlay.resize(width, height);
         charmInventoryOverlay.resize(width, height);
+        itemPickupOverlay.resize(width, height);
     }
 
     @Override
@@ -973,6 +1022,10 @@ public class PlayScreen implements Screen {
 
         if (crystalLaserView != null) {
             crystalLaserView.dispose();
+        }
+
+        if (itemPickupOverlay != null) {
+            itemPickupOverlay.dispose();
         }
     }
 

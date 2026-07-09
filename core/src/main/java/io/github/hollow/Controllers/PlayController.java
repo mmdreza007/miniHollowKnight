@@ -108,7 +108,17 @@ public class PlayController {
 
                 Music.ENEMY_DAMAGE.getPlayer().run();
 
-                physicsController.handleKnockback(attackDirection);
+                if (attackDirection == 1) {
+                    playerModel.setVelocityY(PlayerModel.getPogoBoost());
+                    playerModel.setOnGround(false);
+
+                    playerModel.setCanDoubleJump(true);
+                    playerModel.setCanDash(true);
+                }
+                else {
+                    physicsController.handleKnockback(attackDirection);
+                }
+
                 physicsController.rewardSoul();
 
                 if (save.isCharmEquipped(Charm.SOUL_CATCHER.ordinal())) {
@@ -353,5 +363,19 @@ public class PlayController {
 
     public List<CrystalLaserModel> getActiveCrystalLasers() {
         return model.getActiveCrystalLasers();
+    }
+
+    public List<ItemPickupModel> getItemPickups() {
+        return model.getItemPickups();
+    }
+
+    public ItemPickupModel getNearbyUncollectedPickup(Rectangle playerBounds, Save save) {
+        for (ItemPickupModel pickup : model.getItemPickups()) {
+            if (!save.isCharmUnlocked(pickup.getCharm().ordinal()) &&
+                playerBounds.overlaps(pickup.getInteractBounds())) {
+                return pickup;
+            }
+        }
+        return null;
     }
 }

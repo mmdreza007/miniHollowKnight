@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 import io.github.hollow.Controllers.HuskController;
 import io.github.hollow.Controllers.PlayerPhysicsController;
 import io.github.hollow.models.enums.BreakableWall;
+import io.github.hollow.models.enums.Charm;
 import io.github.hollow.models.enums.Entrance;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.PlayScreen;
@@ -30,9 +31,10 @@ public class MapHelperModel {
     private List<Rectangle> solidRectangles;
     private List<Rectangle> pogoSpikes;
     private Vector2 spawnPoint;
-    private List<FireballModel> activeFireballs = new ArrayList<>();
-    private List<ScreamModel> activeScreams = new ArrayList<>();
-    private List<CrystalLaserModel> activeCrystalLasers = new ArrayList<>();
+    private List<FireballModel> activeFireballs;
+    private List<ScreamModel> activeScreams;
+    private List<CrystalLaserModel> activeCrystalLasers;
+    private List<ItemPickupModel> itemPickups;
 
     public MapHelperModel(TiledMap tiledMap, String spawnPointName) {
         mosquitoSpawnPoints = new ArrayList<>();
@@ -48,7 +50,9 @@ public class MapHelperModel {
         breakableWalls = new ArrayList<>();
         spawnPoint = null;
         activeFireballs = new ArrayList<>();
+        activeScreams = new ArrayList<>();
         activeCrystalLasers = new ArrayList<>();
+        itemPickups = new ArrayList<>();
 
         MapObjects objects = tiledMap.getLayers().get("logical").getObjects();
         for(MapObject object : objects) {
@@ -70,6 +74,19 @@ public class MapHelperModel {
                 }
                 else {
                     tiktiks.add(new TiktikModel(x, y));
+                }
+            }
+            else if(object.getName() != null && object.getName().equals("itemPickup")) {
+                float x = object.getProperties().get("x", Float.class);
+                float y = object.getProperties().get("y", Float.class);
+
+                if(object.getProperties().containsKey("itemType") &&
+                    object.getProperties().get("itemType", String.class).equals("charm")) {
+
+                    String itemName = object.getProperties().get("itemName", String.class);
+                    Charm charm = Charm.valueOf(itemName);
+
+                    itemPickups.add(new ItemPickupModel(x, y, charm));
                 }
             }
             else if(object.getName() != null && object.getName().equals(spawnPointName)) {
@@ -165,5 +182,9 @@ public class MapHelperModel {
 
     public List<CrystalLaserModel> getActiveCrystalLasers() {
         return activeCrystalLasers;
+    }
+
+    public List<ItemPickupModel> getItemPickups() {
+        return itemPickups;
     }
 }
