@@ -12,11 +12,11 @@
             "expandedObjectLayers": [
                 3
             ],
-            "scale": 0.25,
-            "selectedLayer": 3,
+            "scale": 0.5,
+            "selectedLayer": 2,
             "viewCenter": {
-                "x": 788,
-                "y": 1510
+                "x": 4604,
+                "y": 547
             }
         },
         "tsx/city_floor.tsx": {
@@ -29,7 +29,7 @@
             "scale": 0.5,
             "selectedLayer": 4,
             "viewCenter": {
-                "x": 2808,
+                "x": 2870,
                 "y": 2461
             }
         },
@@ -133,11 +133,11 @@
         }
     },
     "last.imagePath": "D:/sut/AP/tamrin/tamrin4/miniHollowKnight/assets/map/assets/city",
-    "map.height": 400,
+    "map.height": 175,
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 8,
     "map.tileWidth": 8,
-    "map.width": 600,
+    "map.width": 350,
     "openFiles": [
         "tsx/guideRoom0.tmx",
         "tsx/crossroadsRoom0.tmx",

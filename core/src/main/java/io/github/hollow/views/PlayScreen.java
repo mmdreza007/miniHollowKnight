@@ -54,7 +54,7 @@ public class PlayScreen implements Screen {
     private HeadsUpDisplay hud;
 
     private boolean isPaused = false;
-    private PauseOverlay pauseOverlay;
+//    private PauseOverlay pauseOverlay;
 
     private boolean isInventoryOpen = false;
     private CharmInventoryOverlay charmInventoryOverlay;
@@ -259,19 +259,19 @@ public class PlayScreen implements Screen {
             zoteDialogue = new ZoteDialogueOverlay(uiViewport, save, saveSlotId);
         }
 
-        pauseOverlay = new PauseOverlay(uiViewport, new PauseOverlay.PauseMenuListener() {
-            @Override
-            public void onResume() {
-                isPaused = false;
-                pauseOverlay.setVisible(false);
-                Gdx.input.setInputProcessor(inputProcessor);
-            }
-
-            @Override
-            public void onQuit() {
-                UiManager.setScreen(new MainMenuScreen());
-            }
-        });
+//        pauseOverlay = new PauseOverlay(uiViewport, new PauseOverlay.PauseMenuListener() {
+//            @Override
+//            public void onResume() {
+//                isPaused = false;
+//                pauseOverlay.setVisible(false);
+//                Gdx.input.setInputProcessor(inputProcessor);
+//            }
+//
+//            @Override
+//            public void onQuit() {
+//                UiManager.setScreen(new MainMenuScreen());
+//            }
+//        });
 
         charmController = new CharmController(save, saveSlotId);
         charmInventoryOverlay = new CharmInventoryOverlay(uiViewport, charmController);
@@ -388,7 +388,7 @@ public class PlayScreen implements Screen {
             }
             else {
                 isPaused = !isPaused;
-                pauseOverlay.setVisible(isPaused);
+//                pauseOverlay.setVisible(isPaused);
                 if (!isPaused) {
                     Gdx.input.setInputProcessor(inputProcessor);
                 }
@@ -643,7 +643,7 @@ public class PlayScreen implements Screen {
             zoteDialogue.draw(spriteBatch, shapeRenderer);
         }
 
-        pauseOverlay.updateAndDraw(delta);
+//        pauseOverlay.updateAndDraw(delta);
         charmInventoryOverlay.updateAndDraw(delta);
 
         itemPickupOverlay.updateAndDraw(spriteBatch, shapeRenderer);
@@ -1010,7 +1010,7 @@ public class PlayScreen implements Screen {
     public void resize(int width, int height) {
         viewport.update(width, height, false);
         uiViewport.update(width, height, false);
-        pauseOverlay.resize(width, height);
+//        pauseOverlay.resize(width, height);
         charmInventoryOverlay.resize(width, height);
         itemPickupOverlay.resize(width, height);
     }
@@ -1045,9 +1045,9 @@ public class PlayScreen implements Screen {
             effect.dispose();
         }
 
-        if (pauseOverlay != null) {
-            pauseOverlay.dispose();
-        }
+//        if (pauseOverlay != null) {
+//            pauseOverlay.dispose();
+//        }
 
         if (charmInventoryOverlay != null) {
             charmInventoryOverlay.dispose();

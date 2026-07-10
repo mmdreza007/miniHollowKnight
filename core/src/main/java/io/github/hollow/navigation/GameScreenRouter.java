@@ -1,10 +1,7 @@
 package io.github.hollow.navigation;
 
 import io.github.hollow.Controllers.*;
-import io.github.hollow.models.AppModel;
-import io.github.hollow.models.ButtonMenuModel;
-import io.github.hollow.models.Save;
-import io.github.hollow.models.StartMenuModel;
+import io.github.hollow.models.*;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.*;
 
@@ -28,7 +25,7 @@ public class GameScreenRouter implements ScreenRouter {
     @Override
     public void navigateToGameOptions() {
         ButtonMenuModel model = new ButtonMenuModel(
-            Arrays.asList("languageBtn", "showAchievementBtn", "resetBtn", "backBtn")
+            Arrays.asList("languageBtn", "showAchievementBtn", "themeBtn", "resetBtn", "backBtn")
         );
         GameOptionsController controller = new GameOptionsController(model, appModel, this);
 
@@ -58,7 +55,13 @@ public class GameScreenRouter implements ScreenRouter {
 
     @Override
     public void navigateToKeyboardOptions() {
-        UiManager.setScreen(new KeyboardOptionScreen());
+        ButtonMenuModel model = new ButtonMenuModel(
+            Arrays.asList("upKey", "leftKey", "downKey", "rightKey", "jumpKey", "attackKey",
+                "superDashKey", "dashKey", "dreamNailKey", "focusCastKey", "quickCastKey", "inventoryKey",
+                "resetBtn", "backBtn")
+        );
+        KeyboardOptionsController controller = new KeyboardOptionsController(model, appModel, this);
+        UiManager.setScreen(new KeyboardOptionScreen(controller, appModel));
     }
 
     @Override
@@ -84,8 +87,16 @@ public class GameScreenRouter implements ScreenRouter {
         UiManager.setScreen(startScreen);
     }
 
+    @Override
     public void navigateToPlayScreen(Save save, int slotId) {
         UiManager.setScreen(new PlayScreen(save, slotId, save.getLastBench().getRoom(),
             save.getLastBench().getName()));
+    }
+
+    @Override
+    public void navigateToGuide() {
+        GuideController controller = new GuideController(
+            GuideModel.createDefault(), this, new CheatManager());
+        UiManager.setScreen(new GuideMenuScreen(controller, AppModel.getInstance()));
     }
 }

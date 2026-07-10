@@ -79,9 +79,10 @@ public class GameOptionsScreen extends BaseMenuScreen {
             buttons[id].addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    if (id != 3) {
+                    if (id != buttons.length - 1) {
                         controller.handleClicking(id);
                         refreshTexts();
+                        applyTheme();
                         return;
                     }
 
@@ -90,7 +91,7 @@ public class GameOptionsScreen extends BaseMenuScreen {
                 }
             });
 
-            if (i > 1) {
+            if (i > 2) {
                 bottomWrapper.add(buttons[i]).row();
             } else {
                 menuTable.add(buttons[i]).row();
@@ -114,8 +115,11 @@ public class GameOptionsScreen extends BaseMenuScreen {
         ((TextButton)buttons[1]).setText(LanguageController.getText("showAchievementBtn") +
             (appModel.isShowAchievement() ? onText : offText));
 
-        ((TextButton)buttons[2]).setText(LanguageController.getText("resetBtn"));
-        ((TextButton)buttons[3]).setText(LanguageController.getText("backBtn"));
+        ((TextButton)buttons[2]).setText(LanguageController.getText("themeBtn") +
+            LanguageController.getText(appModel.getCurrentTheme().getNameKey()));
+
+        ((TextButton)buttons[3]).setText(LanguageController.getText("resetBtn"));
+        ((TextButton)buttons[4]).setText(LanguageController.getText("backBtn"));
     }
 
     private void fadeOutUI() {

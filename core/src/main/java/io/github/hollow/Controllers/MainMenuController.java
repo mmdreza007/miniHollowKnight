@@ -54,6 +54,7 @@ public class MainMenuController {
                 router.navigateToOptions();
                 break;
             case 2:
+                router.navigateToGuide();
                 break;
             case 3:
                 break;

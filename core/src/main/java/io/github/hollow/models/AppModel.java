@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.hollow.database.DatabaseManager;
 import io.github.hollow.models.enums.Language;
 import io.github.hollow.models.enums.Music;
+import io.github.hollow.models.enums.Theme;
 
 import java.io.File;
 import java.io.IOException;
@@ -18,6 +19,8 @@ public class AppModel {
     private float musicVolume;
     private float soundVolume;
     private float masterVolume;
+
+    @JsonIgnore
     private Music currentMusic;
 
     private boolean showAchievement;
@@ -25,6 +28,8 @@ public class AppModel {
     private float brightness = 1f;
 
     private Language currentLanguage;
+
+    private Theme currentTheme;
 
     @JsonIgnore
     private static AppModel instance;
@@ -38,10 +43,15 @@ public class AppModel {
 
         currentMusic = Music.MAIN_MENU_MUSIC;
         currentLanguage = Language.ENGLISH;
+        currentTheme = Theme.DARK_BLUE;
     }
 
     public Save[] getSaves() {
         return saves;
+    }
+
+    public void setSaves(Save[] saves) {
+        this.saves = saves;
     }
 
     public void setSaves(Save save, int id) {
@@ -52,40 +62,24 @@ public class AppModel {
         return masterVolume;
     }
 
-    public boolean isShowAchievement() {
-        return showAchievement;
-    }
-
-    public void setShowAchievement(boolean showAchievement) {
-        this.showAchievement = showAchievement;
-    }
-
-    public float getBrightness() {
-        return brightness;
-    }
-
-    public void setBrightness(float brightness) {
-        this.brightness = brightness;
-    }
-
-    public void setMusicVolume(float musicVolume) {
-        this.musicVolume = musicVolume;
-    }
-
-    public void setSoundVolume(float soundVolume) {
-        this.soundVolume = soundVolume;
-    }
-
-    public void setMasterVolume(float masterVolume) {
-        this.masterVolume = masterVolume;
-    }
-
     public float getSoundVolume() {
         return soundVolume;
     }
 
     public float getMusicVolume() {
         return musicVolume;
+    }
+
+    public void setMasterVolume(float masterVolume) {
+        this.masterVolume = masterVolume;
+    }
+
+    public void setSoundVolume(float soundVolume) {
+        this.soundVolume = soundVolume;
+    }
+
+    public void setMusicVolume(float musicVolume) {
+        this.musicVolume = musicVolume;
     }
 
     public Language getCurrentLanguage() {
@@ -96,10 +90,12 @@ public class AppModel {
         this.currentLanguage = currentLanguage;
     }
 
+    @JsonIgnore
     public Music getCurrentMusic() {
         return currentMusic;
     }
 
+    @JsonIgnore
     public void setCurrentMusic(Music currentMusic) {
         if(this.currentMusic == currentMusic)
             return;
@@ -111,7 +107,7 @@ public class AppModel {
         AppModel loadedData = DatabaseManager.loadFromDatabase();
 
         if(loadedData == null) {
-            File file = new File("saves.json");
+            File file = Gdx.files.local("saves.json").file();
             if (!file.exists()) {
                 Gdx.app.error("LOAD", "No database or local JSON file found.");
                 return;
@@ -137,12 +133,14 @@ public class AppModel {
         this.currentLanguage = loadedData.currentLanguage;
 
         this.saves = loadedData.saves;
+
+        this.currentTheme = loadedData.currentTheme != null ? loadedData.currentTheme : Theme.DARK_BLUE;
     }
 
     public void save() {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.writerWithDefaultPrettyPrinter().writeValue(new File("saves.json"), this);
+            mapper.writerWithDefaultPrettyPrinter().writeValue(Gdx.files.local("saves.json").file(), this);
         }
         catch (IOException e) {
             Gdx.app.error("SAVE", "error in saving data " + e.getMessage());
@@ -159,5 +157,29 @@ public class AppModel {
 
     public void setSave(int i, Save save) {
         saves[i] = save;
+    }
+
+    public boolean isShowAchievement() {
+        return showAchievement;
+    }
+
+    public void setShowAchievement(boolean showAchievement) {
+        this.showAchievement = showAchievement;
+    }
+
+    public float getBrightness() {
+        return brightness;
+    }
+
+    public void setBrightness(float brightness) {
+        this.brightness = brightness;
+    }
+
+    public Theme getCurrentTheme() {
+        return currentTheme;
+    }
+
+    public void setCurrentTheme(Theme currentTheme) {
+        this.currentTheme = currentTheme;
     }
 }

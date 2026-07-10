@@ -37,6 +37,9 @@ public enum Text {
     SHOW_ACHIEVEMENTS_BTN("showAchievementBtn", Arrays.asList("SHOW ACHIEVEMENTS:    ", "MOSTRAR LOGROS:    ")),
     ON_TEXT("onText", Arrays.asList("ON", "ACTIVADO")),
     OFF_TEXT("offText", Arrays.asList("OFF", "DESACTIVATO")),
+    THEME_BTN("themeBtn", Arrays.asList("THEME:    ", "")),
+    DARK_BLUE_TEXT("themeDarkBlue", Arrays.asList("BLUE", "")),
+    DARK_GRAY_TEXT("themeDarkGray", Arrays.asList("GRAY", "")),
 
     VIDEO_OPTIONS_TITLE("videoOptionsTitle", Arrays.asList("VIDEO OPTIONS", "VIDEO")),
     BRIGHTNESS_TEXT("brightnessText", Arrays.asList("BRIGHTNESS", "BRILLO")),

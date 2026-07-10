@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="600" height="400" tilewidth="8" tileheight="8" infinite="0" nextlayerid="5" nextobjectid="55">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="600" height="400" tilewidth="8" tileheight="8" infinite="0" nextlayerid="5" nextobjectid="58">
  <tileset firstgid="1" source="city_floor.tsx"/>
  <layer id="4" name="background" width="600" height="400">
   <data encoding="csv">
@@ -1214,7 +1214,7 @@
 </data>
  </layer>
  <objectgroup id="3" name="logical">
-  <object id="1" name="crossroadsRoom1Entrance1" x="1" y="2508" width="1" height="364">
+  <object id="1" name="crossroadsRoom0Entrance1" x="1" y="2508" width="1" height="364">
    <properties>
     <property name="entrance" type="bool" value="true"/>
    </properties>
@@ -1434,6 +1434,14 @@
     <property name="npcName" value="zote"/>
    </properties>
    <point/>
+  </object>
+  <object id="56" name="entrance1" x="4643" y="936.667">
+   <point/>
+  </object>
+  <object id="57" name="cityRoom1Entrance0" x="4796.5" y="650" width="1" height="364">
+   <properties>
+    <property name="entrance" type="bool" value="true"/>
+   </properties>
   </object>
  </objectgroup>
 </map>

@@ -27,8 +27,18 @@ public class AudioOptionsController {
         } else if (audioType == 2) {
             appModel.setSoundVolume(value);
         }
+
+        float masterVolume = appModel.getMasterVolume();
+        if (appModel.getCurrentMusic().getPlayer().isSfx()) {
+            appModel.getCurrentMusic().getPlayer().updateVolume(appModel.getSoundVolume() * masterVolume);
+        }
+        else {
+            appModel.getCurrentMusic().getPlayer().updateVolume(appModel.getMusicVolume() * masterVolume);
+        }
+    }
+
+    public void saveAudioSettings() {
         appModel.save();
-        appModel.getCurrentMusic().getPlayer().run();
     }
 
     public void handleClicking(int buttonId) {

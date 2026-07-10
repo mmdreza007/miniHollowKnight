@@ -172,6 +172,19 @@ public class AudioOptionsScreen extends BaseMenuScreen {
             }
         });
 
+        volumeSlider.addListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                return true;
+            }
+
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                controller.saveAudioSettings();
+                super.touchUp(event, x, y, pointer, button);
+            }
+        });
+
         row.add(volumeSlider).growX().padTop(10).padRight(20);
         row.add(showedVolume).width(80).right();
 

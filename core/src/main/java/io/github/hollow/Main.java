@@ -14,6 +14,8 @@ import java.util.Arrays;
 public class Main extends Game {
     @Override
     public void create() {
+        AppModel.getInstance().load();
+        UiManager.init(this);
         ScreenRouter router = new GameScreenRouter();
         router.navigateToMainMenu();
     }

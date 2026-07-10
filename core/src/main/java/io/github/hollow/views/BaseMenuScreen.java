@@ -7,12 +7,14 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.ui.MenuPointer;
@@ -24,6 +26,7 @@ public abstract class BaseMenuScreen extends ScreenAdapter {
     protected Stack stack;
 
     private Texture backgroundTexture;
+    private Image backgroundImage;
     private Texture blankTexture;
     private ParticleEffect particleEffect;
 
@@ -45,8 +48,9 @@ public abstract class BaseMenuScreen extends ScreenAdapter {
         stack = new Stack();
         stack.setFillParent(true);
 
-        backgroundTexture = new Texture(Gdx.files.internal("background/blue.jpg"));
-        stack.add(new Image(backgroundTexture));
+        backgroundTexture = new Texture(Gdx.files.internal(appModel.getCurrentTheme().getColorPath()));
+        backgroundImage = new Image(backgroundTexture);
+        stack.add(backgroundImage);
 
         particleEffect = new ParticleEffect();
         particleEffect.load(Gdx.files.internal("particles/void_particles.p"), Gdx.files.internal("particles"));
@@ -152,5 +156,16 @@ public abstract class BaseMenuScreen extends ScreenAdapter {
                 if(rightPointers[i] != null) rightPointers[i].dispose();
             }
         }
+    }
+
+    protected void applyTheme() {
+        Texture newTexture = new Texture(Gdx.files.internal(appModel.getCurrentTheme().getColorPath()));
+
+        backgroundImage.setDrawable(new TextureRegionDrawable(new TextureRegion(newTexture)));
+
+        if (backgroundTexture != null) {
+            backgroundTexture.dispose();
+        }
+        backgroundTexture = newTexture;
     }
 }
