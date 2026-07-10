@@ -6,6 +6,8 @@ public enum Room {
     CROSSROADS_ROOM0(Biome.FORGOTTEN_CROSSROADS, "map/tsx/crossroadsRoom0.tmx"),
 
     CITY_ROOM0(Biome.CITY_OF_TEARS, "map/tsx/cityRoom0.tmx"),
+
+    CITY_ROOM1(Biome.CITY_OF_TEARS, "map/tsx/cityRoom1.tmx"),
     ;
 
     private final Biome biome;

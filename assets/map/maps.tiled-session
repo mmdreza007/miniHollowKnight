@@ -13,10 +13,21 @@
                 3
             ],
             "scale": 0.5,
-            "selectedLayer": 2,
+            "selectedLayer": 0,
             "viewCenter": {
                 "x": 4604,
                 "y": 547
+            }
+        },
+        "tsx/cityRoom1.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 0.5,
+            "selectedLayer": 2,
+            "viewCenter": {
+                "x": 1098,
+                "y": 1033
             }
         },
         "tsx/city_floor.tsx": {

@@ -37,6 +37,14 @@ public class MapHelperModel {
     private List<ItemPickupModel> itemPickups;
     private Vector2 zoteSpawnPoint;
 
+    private Rectangle bossRoomRectangle;
+    private String bossRoomBossName;
+    private Rectangle bossRoomDoorRectangle;
+    private Vector2 falseKnightSpawnPoint;
+
+    private FalseKnightModel falseKnight;
+    private boolean bossDoorClosed = false;
+
     public MapHelperModel(TiledMap tiledMap, String spawnPointName) {
         mosquitoSpawnPoints = new ArrayList<>();
         mosquitoes = new ArrayList<>();
@@ -54,6 +62,10 @@ public class MapHelperModel {
         activeScreams = new ArrayList<>();
         activeCrystalLasers = new ArrayList<>();
         itemPickups = new ArrayList<>();
+
+        bossRoomRectangle = null;
+        bossRoomDoorRectangle = null;
+        falseKnightSpawnPoint = null;
 
         MapObjects objects = tiledMap.getLayers().get("logical").getObjects();
         for(MapObject object : objects) {
@@ -75,6 +87,13 @@ public class MapHelperModel {
                 }
                 else {
                     tiktiks.add(new TiktikModel(x, y));
+                }
+            }
+            else if(object.getName() != null && object.getName().equals("bossSpawn")) {
+                if(object.getProperties().containsKey("bossName") &&
+                    object.getProperties().get("bossName", String.class).equals("falseKnight")) {
+                    falseKnightSpawnPoint = new Vector2(object.getProperties().get("x", Float.class),
+                        object.getProperties().get("y", Float.class));
                 }
             }
             else if(object.getName() != null && object.getName().equals("itemPickup")) {
@@ -106,7 +125,17 @@ public class MapHelperModel {
                 Rectangle rectangle = ((RectangleMapObject) object).getRectangle();
                 Rectangle mapRectangle = new Rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
 
-                if(object.getProperties().containsKey("entrance") &&
+                if(object.getName() != null && object.getName().equals("bossRoom") &&
+                    object.getProperties().containsKey("bossName")) {
+                    bossRoomRectangle = mapRectangle;
+                    bossRoomBossName = object.getProperties().get("bossName", String.class);
+                }
+                else if(object.getName() != null && object.getName().equals("bossRoomDoor") &&
+                    object.getProperties().containsKey("roomName") &&
+                    object.getProperties().get("roomName", String.class).equals("falseKnight")) {
+                    bossRoomDoorRectangle = mapRectangle;
+                }
+                else if(object.getProperties().containsKey("entrance") &&
                     object.getProperties().get("entrance", Boolean.class)) {
                     entrancesRectangles.add(mapRectangle);
                     entrances.add(Entrance.getEntranceByName(object.getName()));
@@ -130,6 +159,10 @@ public class MapHelperModel {
 
         if(spawnPoint == null) {
             spawnPoint = new Vector2(100, 200);
+        }
+
+        if (falseKnightSpawnPoint != null) {
+            falseKnight = new FalseKnightModel(falseKnightSpawnPoint.x, falseKnightSpawnPoint.y);
         }
     }
 
@@ -199,5 +232,33 @@ public class MapHelperModel {
 
     public Vector2 getZoteSpawnPoint() {
         return zoteSpawnPoint;
+    }
+
+    public Rectangle getBossRoomRectangle() {
+        return bossRoomRectangle;
+    }
+
+    public String getBossRoomBossName() {
+        return bossRoomBossName;
+    }
+
+    public Rectangle getBossRoomDoorRectangle() {
+        return bossRoomDoorRectangle;
+    }
+
+    public Vector2 getFalseKnightSpawnPoint() {
+        return falseKnightSpawnPoint;
+    }
+
+    public FalseKnightModel getFalseKnight() {
+        return falseKnight;
+    }
+
+    public boolean isBossDoorClosed() {
+        return bossDoorClosed;
+    }
+
+    public void setBossDoorClosed(boolean bossDoorClosed) {
+        this.bossDoorClosed = bossDoorClosed;
     }
 }

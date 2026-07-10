@@ -7,6 +7,9 @@ public enum Entrance {
     CROSSROADS_ROOM0_ENTRANCE1("crossroadsRoom0Entrance1", Room.CROSSROADS_ROOM0, "entrance1"),
 
     CITY_ROOM0_ENTRANCE0("cityRoom0Entrance0", Room.CITY_ROOM0, "entrance0"),
+    CITY_ROOM0_ENTRANCE1("cityRoom0Entrance1", Room.CITY_ROOM0, "entrance1"),
+
+    CITY_ROOM1_ENTRANCE0("cityRoom1Entrance0", Room.CITY_ROOM1, "entrance0"),
     ;
 
     private final String name;

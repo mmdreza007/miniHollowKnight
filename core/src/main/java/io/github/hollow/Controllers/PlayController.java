@@ -49,6 +49,9 @@ public class PlayController {
         enemies.addAll(model.getHusks());
         enemies.addAll(model.getTiktiks());
         enemies.addAll(model.getCrystalGuardians());
+
+        if (model.getFalseKnight() != null) enemies.add(model.getFalseKnight());
+
         return enemies;
     }
 
@@ -205,6 +208,25 @@ public class PlayController {
 
         checkForEntrance(playerModel.getBounds(), save, playerModel);
 
+        if (model.getFalseKnight() != null) {
+            FalseKnightModel falseKnight = model.getFalseKnight();
+
+            if (!falseKnight.isDead()) {
+                boolean shouldClose = FalseKnightController.update(delta, falseKnight, playerModel,
+                    physicsController, getSolidRectangles(save), model.getBossRoomRectangle(),
+                    model.getBossRoomDoorRectangle(), model.isBossDoorClosed());
+
+                if (shouldClose && !model.isBossDoorClosed()) {
+                    model.setBossDoorClosed(true);
+                }
+
+                applyFalseKnightContactDamage(falseKnight);
+            }
+            else if (model.isBossDoorClosed()) {
+                model.setBossDoorClosed(false);
+            }
+        }
+
         if (playerModel.isDashing() && save.isCharmEquipped(Charm.SHARP_SHADOW.ordinal())) {
             for (EnemyModel enemy : getAllEnemies()) {
                 if (!enemy.isDead() && enemy.getInvulnerabilityTimer() <= 0) {
@@ -336,6 +358,23 @@ public class PlayController {
         crystalLasers.removeAll(lasersToRemove);
     }
 
+    private void applyFalseKnightContactDamage(FalseKnightModel falseKnight) {
+        Rectangle playerBounds = playerModel.getBounds();
+
+        if (falseKnight.getHitbox().overlaps(playerBounds)) {
+            physicsController.takeDamage(1, falseKnight.getPosition().x);
+        }
+
+        if(falseKnight.getState() == FalseKnightModel.State.ATTACK &&
+            falseKnight.getMaceSlamHitbox().overlaps(playerBounds)) {
+            physicsController.takeDamage(1, falseKnight.getPosition().x);
+        }
+
+        if (falseKnight.isWaveActive() && falseKnight.getWaveHitbox().overlaps(playerBounds)) {
+            physicsController.takeDamage(2, falseKnight.getWaveHitbox().x);
+        }
+    }
+
     public List<Rectangle> getPogoSpikes() {
         return model.getPogoSpikes();
     }
@@ -345,6 +384,9 @@ public class PlayController {
         for(int i = 0; i < model.getBreakableWalls().size(); i++) {
             if(!save.getBrokenWalls(model.getBreakableWalls().get(i).getId()))
                 solidRects.add(model.getBreakableWallsRectangles().get(i));
+        }
+        if (model.isBossDoorClosed() && model.getBossRoomDoorRectangle() != null) {
+            solidRects.add(model.getBossRoomDoorRectangle());
         }
         return solidRects;
     }

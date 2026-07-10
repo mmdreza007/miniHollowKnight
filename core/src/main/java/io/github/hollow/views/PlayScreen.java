@@ -134,6 +134,8 @@ public class PlayScreen implements Screen {
     private CrystalGuardianView crystalGuardianView;
     private CrystalLaserView crystalLaserView;
 
+    private FalseKnightView falseKnightView;
+
     private ZoteModel zoteModel;
     private ZoteView zoteView;
     private ZoteDialogueOverlay zoteDialogue;
@@ -285,6 +287,8 @@ public class PlayScreen implements Screen {
         tiktikView = new TiktikView();
         crystalGuardianView = new CrystalGuardianView();
         crystalLaserView = new CrystalLaserView();
+
+        falseKnightView = new FalseKnightView();
     }
 
     private void initAnimations() {
@@ -466,8 +470,19 @@ public class PlayScreen implements Screen {
             playerController.handleInput(delta);
         }
 
-        float camX = playerModel.getCharPos().x + PlayerModel.getCharWidth() / 2;
-        float camY = playerModel.getCharPos().y + PlayerModel.getCharHeight() / 2;
+        float camX;
+        float camY;
+
+        Rectangle bossRoom = mapHelper.getBossRoomRectangle();
+
+        if(mapHelper.isBossDoorClosed() && bossRoom != null) {
+            camX = bossRoom.x + bossRoom.width / 2f;
+            camY = bossRoom.y + bossRoom.height / 2f;
+        }
+        else {
+            camX = playerModel.getCharPos().x + PlayerModel.getCharWidth() / 2;
+            camY = playerModel.getCharPos().y + PlayerModel.getCharHeight() / 2;
+        }
 
         camX = Math.max(VIEWPORT_WIDTH / 2, Math.min(camX, mapWidthPx - VIEWPORT_WIDTH / 2));
         camY = Math.max(VIEWPORT_HEIGHT / 2, Math.min(camY, mapHeightPx - VIEWPORT_HEIGHT / 2));
@@ -510,6 +525,8 @@ public class PlayScreen implements Screen {
 
         drawCrystalGuardian(animationDelta);
 
+        drawFalseKnight();
+
         drawFireballs();
 
         drawScreams();
@@ -529,6 +546,9 @@ public class PlayScreen implements Screen {
             if (!save.isCharmUnlocked(pickup.getCharm().ordinal())) {
                 shapeRenderer.circle(pickup.getPosition().x, pickup.getPosition().y, ItemPickupModel.getRadius(), 32);
             }
+        }
+        if (mapHelper.getFalseKnight() != null) {
+            falseKnightView.drawWave(shapeRenderer, mapHelper.getFalseKnight());
         }
         shapeRenderer.end();
 
@@ -632,6 +652,16 @@ public class PlayScreen implements Screen {
 //            shapeRenderer.point(zoteModel.getPosition().x, zoteModel.getPosition().y, 0);
 //        }
 
+        if(mapHelper.getFalseKnight() != null) {
+            Rectangle bossHitbox = mapHelper.getFalseKnight().getHitbox();
+            shapeRenderer.rect(bossHitbox.x, bossHitbox.y, bossHitbox.width, bossHitbox.height);
+
+            shapeRenderer.setColor(Color.WHITE);
+
+            Rectangle slamHitbox = mapHelper.getFalseKnight().getMaceSlamHitbox();
+            shapeRenderer.rect(slamHitbox.x, slamHitbox.y, slamHitbox.width, slamHitbox.height);
+        }
+
         shapeRenderer.end();
 
         spriteBatch.setProjectionMatrix(uiCamera.combined);
@@ -668,6 +698,12 @@ public class PlayScreen implements Screen {
             } else {
                 wallOffsetDirs[wallId] = 0f;
             }
+        }
+    }
+
+    private void drawFalseKnight() {
+        if (mapHelper.getFalseKnight() != null) {
+            falseKnightView.draw(spriteBatch, mapHelper.getFalseKnight());
         }
     }
 
@@ -1071,6 +1107,10 @@ public class PlayScreen implements Screen {
 
         if (zoteDialogue != null) {
             zoteDialogue.dispose();
+        }
+
+        if (falseKnightView != null) {
+            falseKnightView.dispose();
         }
     }
 
