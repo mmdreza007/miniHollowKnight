@@ -1,5 +1,5 @@
 {
-    "activeFile": "tsx/cityRoom0.tmx",
+    "activeFile": "tsx/cityRoom1.tmx",
     "expandedProjectPaths": [
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
@@ -24,10 +24,10 @@
                 2
             ],
             "scale": 0.5,
-            "selectedLayer": 2,
+            "selectedLayer": 3,
             "viewCenter": {
-                "x": 1098,
-                "y": 1033
+                "x": 804,
+                "y": 581
             }
         },
         "tsx/city_floor.tsx": {
@@ -152,7 +152,8 @@
     "openFiles": [
         "tsx/guideRoom0.tmx",
         "tsx/crossroadsRoom0.tmx",
-        "tsx/cityRoom0.tmx"
+        "tsx/cityRoom0.tmx",
+        "tsx/cityRoom1.tmx"
     ],
     "project": "maps.tiled-project",
     "property.type": "string",
@@ -160,6 +161,7 @@
         "tsx/guideRoom0.tmx",
         "tsx/crossroadsRoom0.tmx",
         "tsx/cityRoom0.tmx",
+        "tsx/cityRoom1.tmx",
         "tsx/breakableWall00.tsx",
         "tsx/roofBackground01.tsx",
         "tsx/roofBackground_00_broken.tsx",
@@ -167,8 +169,7 @@
         "tsx/floor_0.tsx",
         "tsx/roofBackground_00.tsx",
         "tsx/roomBackground_00.tsx",
-        "tsx/plat_float_02.tsx",
-        "tsx/wall00.tsx"
+        "tsx/plat_float_02.tsx"
     ],
     "tileset.lastUsedFormat": "tsx",
     "tileset.tileSize": {

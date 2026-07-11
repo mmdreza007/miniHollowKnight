@@ -3,6 +3,7 @@ package io.github.hollow.views;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.*;
@@ -289,6 +290,9 @@ public class PlayScreen implements Screen {
         crystalLaserView = new CrystalLaserView();
 
         falseKnightView = new FalseKnightView();
+
+        Gdx.input.setCursorCatched(true);
+        Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Arrow);
     }
 
     private void initAnimations() {
@@ -389,12 +393,17 @@ public class PlayScreen implements Screen {
                 Music.HERO_WALK_STONE.getPlayer().stop();
 
                 Gdx.input.setInputProcessor(inputProcessor);
+                Gdx.input.setCursorCatched(true);
             }
             else {
                 isPaused = !isPaused;
 //                pauseOverlay.setVisible(isPaused);
                 if (!isPaused) {
                     Gdx.input.setInputProcessor(inputProcessor);
+                    Gdx.input.setCursorCatched(true);
+                }
+                else {
+                    Gdx.input.setCursorCatched(false);
                 }
             }
         }
@@ -468,6 +477,8 @@ public class PlayScreen implements Screen {
         if(!gameStopped) {
             playController.update(delta, mapWidthPx, gameStopped);
             playerController.handleInput(delta);
+
+            ScreenShake.update(delta);
         }
 
         float camX;
@@ -487,7 +498,7 @@ public class PlayScreen implements Screen {
         camX = Math.max(VIEWPORT_WIDTH / 2, Math.min(camX, mapWidthPx - VIEWPORT_WIDTH / 2));
         camY = Math.max(VIEWPORT_HEIGHT / 2, Math.min(camY, mapHeightPx - VIEWPORT_HEIGHT / 2));
 
-        camera.position.set(camX, camY, 0f);
+        camera.position.set(camX + ScreenShake.getOffsetX(), camY + ScreenShake.getOffsetY(), 0f);
         camera.update();
 
         ScreenUtils.clear(0.04f, 0.05f, 0.12f, 1f);

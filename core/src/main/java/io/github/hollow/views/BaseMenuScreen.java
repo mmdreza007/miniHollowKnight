@@ -2,10 +2,7 @@ package io.github.hollow.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
@@ -36,6 +33,8 @@ public abstract class BaseMenuScreen extends ScreenAdapter {
 
     private final Vector2 stageCoords = new Vector2();
 
+    private Cursor menuCursor;
+
     public BaseMenuScreen(AppModel appModel) {
         this.appModel = appModel;
     }
@@ -44,6 +43,15 @@ public abstract class BaseMenuScreen extends ScreenAdapter {
     public void show() {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
+
+        Gdx.input.setCursorCatched(false);
+
+        Pixmap cursorPixmap = new Pixmap(Gdx.files.internal("pictures/cursor_32x32.png"));
+
+        menuCursor = Gdx.graphics.newCursor(cursorPixmap, 0, 0);
+        Gdx.graphics.setCursor(menuCursor);
+
+        cursorPixmap.dispose();
 
         stack = new Stack();
         stack.setFillParent(true);
@@ -155,6 +163,9 @@ public abstract class BaseMenuScreen extends ScreenAdapter {
                 if(leftPointers[i] != null) leftPointers[i].dispose();
                 if(rightPointers[i] != null) rightPointers[i].dispose();
             }
+        }
+        if (menuCursor != null) {
+            menuCursor.dispose();
         }
     }
 

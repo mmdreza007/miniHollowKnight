@@ -151,6 +151,8 @@ public class PlayerPhysicsController {
 
         Music.HERO_DAMAGE.getPlayer().run();
 
+        ScreenShake.trigger(10f, 0.25f);
+
         model.setHealth(model.getHealth() - damage);
         interruptHealing();
         model.setDashing(false);

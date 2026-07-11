@@ -301,6 +301,8 @@ public class PlayerController {
         playerModel.setVelocityX(0);
         playerModel.setSoul(playerModel.getSoul() - 33);
 
+        ScreenShake.trigger(5f, 0.15f);
+
         if (viewListener != null) {
             viewListener.onAnimationStateReset();
         }

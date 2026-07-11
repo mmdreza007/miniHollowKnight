@@ -278,8 +278,12 @@ public class FalseKnightController {
 
     private static void startMove(FalseKnightModel boss, Move move, PlayerModel player) {
         boss.setLastMove(move);
+
         float dir = Math.signum(player.getCharPos().x - boss.getPosition().x);
-        if (dir != 0) boss.setFacingDirection((int) dir);
+        if (dir != 0)
+            boss.setFacingDirection((int) dir);
+
+        ScreenShake.trigger(7f, 0.2f);
 
         switch (move) {
             case MACE_SLAM:
