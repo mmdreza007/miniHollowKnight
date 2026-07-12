@@ -163,6 +163,9 @@ public class PlayerPhysicsController {
             model.setVelocityX(0);
             model.setVelocityY(0);
 
+            save.setDeathCount(save.getDeathCount() + 1);
+            AppModel.getInstance().save();
+
             Music.HERO_DEATH.getPlayer().run();
 
             return;

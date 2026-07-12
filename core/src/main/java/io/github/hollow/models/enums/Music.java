@@ -8,6 +8,8 @@ public enum Music {
         true, false)),
     CROSSROADS(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/crossroads.wav")),
         true, false)),
+    CITY(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/city.mp3")),
+        true, false)),
 
     HERO_DASH(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/hero_dash.wav")),
         false, true)),

@@ -1,6 +1,8 @@
 package io.github.hollow.models;
 
 import com.badlogic.gdx.math.Rectangle;
+import io.github.hollow.Controllers.AchievementManager;
+import io.github.hollow.models.enums.EnemyType;
 
 public class CrystalGuardianModel extends EnemyModel {
 
@@ -39,29 +41,33 @@ public class CrystalGuardianModel extends EnemyModel {
 
     @Override
     public void onNailHit(int damage, int attackDirection, float sourceCenterX, boolean hasHeavyBlow,
-                          float playerFacingDir) {
-        takeDamage(damage, sourceCenterX, hasHeavyBlow);
+                          float playerFacingDir, Save save) {
+        takeDamage(damage, sourceCenterX, hasHeavyBlow, save);
         invulnerabilityTimer = 0.25f;
     }
 
     @Override
-    public void onDashHit(int damage) {
+    public void onDashHit(int damage, Save save) {
         health -= damage;
-        if(health <= 0)
+        if(health <= 0) {
             setCurrentState(State.DEATH_AIR);
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onEnemyKilled(save, EnemyType.CRYSTAL_GUARDIAN);
+            AppModel.getInstance().save();
+        }
 
         this.invulnerabilityTimer = 0.25f;
     }
 
     @Override
-    public void onFireballHit(int damage, float facingDirection, float fireballCenterX) {
-        takeDamage(damage, fireballCenterX, false);
+    public void onFireballHit(int damage, float facingDirection, float fireballCenterX, Save save) {
+        takeDamage(damage, fireballCenterX, false, save);
         spellInvulnerabilityTimer = 0.35f;
     }
 
     @Override
-    public void onScreamHit(int damage, float playerCenterX) {
-        takeDamage(damage, playerCenterX, false);
+    public void onScreamHit(int damage, float playerCenterX, Save save) {
+        takeDamage(damage, playerCenterX, false, save);
         spellInvulnerabilityTimer = 0.5f;
     }
 
@@ -105,7 +111,7 @@ public class CrystalGuardianModel extends EnemyModel {
             bounds.width - 2 * paddingX, bounds.height - paddingY);
     }
 
-    public void takeDamage(int damage, float sourceCenterX, boolean hasHeavyBlow) {
+    public void takeDamage(int damage, float sourceCenterX, boolean hasHeavyBlow, Save save) {
         if (currentState == State.DEATH_AIR || currentState == State.DEATH_LAND) {
             return;
         }
@@ -115,6 +121,11 @@ public class CrystalGuardianModel extends EnemyModel {
         if (this.health <= 0) {
             setCurrentState(State.DEATH_AIR);
             this.velocity.set(0, -600f);
+
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onEnemyKilled(save, EnemyType.CRYSTAL_GUARDIAN);
+            AppModel.getInstance().save();
+
             return;
         }
 

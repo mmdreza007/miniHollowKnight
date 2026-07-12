@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.hollow.database.DatabaseManager;
+import io.github.hollow.models.enums.Achievement;
 import io.github.hollow.models.enums.Language;
 import io.github.hollow.models.enums.Music;
 import io.github.hollow.models.enums.Theme;
@@ -34,6 +35,8 @@ public class AppModel {
     @JsonIgnore
     private static AppModel instance;
 
+    private boolean[] unlockedAchievements;
+
     public AppModel() {
         musicVolume = 1;
         soundVolume = 1;
@@ -44,6 +47,8 @@ public class AppModel {
         currentMusic = Music.MAIN_MENU_MUSIC;
         currentLanguage = Language.ENGLISH;
         currentTheme = Theme.DARK_BLUE;
+
+        unlockedAchievements = new boolean[Achievement.values().length];
     }
 
     public Save[] getSaves() {
@@ -135,6 +140,8 @@ public class AppModel {
         this.saves = loadedData.saves;
 
         this.currentTheme = loadedData.currentTheme != null ? loadedData.currentTheme : Theme.DARK_BLUE;
+
+        this.unlockedAchievements = loadedData.unlockedAchievements;
     }
 
     public void save() {
@@ -181,5 +188,21 @@ public class AppModel {
 
     public void setCurrentTheme(Theme currentTheme) {
         this.currentTheme = currentTheme;
+    }
+
+    public boolean isAchievementUnlocked(Achievement achievement) {
+        return unlockedAchievements[achievement.ordinal()];
+    }
+
+    public void unlockAchievement(Achievement achievement) {
+        unlockedAchievements[achievement.ordinal()] = true;
+    }
+
+    public boolean[] getUnlockedAchievements() {
+        return unlockedAchievements;
+    }
+
+    public void setUnlockedAchievements(boolean[] unlockedAchievements) {
+        this.unlockedAchievements = unlockedAchievements;
     }
 }

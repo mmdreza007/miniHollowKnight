@@ -2,6 +2,8 @@ package io.github.hollow.models;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import io.github.hollow.Controllers.AchievementManager;
+import io.github.hollow.models.enums.Achievement;
 
 public class FalseKnightModel extends EnemyModel {
     public enum Move { MACE_SLAM, CHARGE_RUN, OFFENSIVE_LEAP, DEFENSIVE_LEAP, JUMP_SLAM }
@@ -64,7 +66,7 @@ public class FalseKnightModel extends EnemyModel {
 
     @Override
     public void onNailHit(int damage, int attackDirection, float sourceCenterX, boolean hasHeavyBlow,
-                          float playerFacingDir) {
+                          float playerFacingDir, Save save) {
         if (invulnerabilityTimer > 0 || state == State.DEAD || state == State.DEATH_FALL)
             return;
 
@@ -74,7 +76,8 @@ public class FalseKnightModel extends EnemyModel {
             if (grubHitsTaken >= GRUB_HITS_REQUIRED) {
                 state = State.STUN_RECOVER;
                 stateTimer = 0f;
-            } else {
+            }
+            else {
                 state = State.DEATH_HIT;
                 stateTimer = 0f;
             }
@@ -92,6 +95,11 @@ public class FalseKnightModel extends EnemyModel {
             state = State.DEATH_FALL;
             stateTimer = 0f;
             waveActive = false;
+
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onBossDefeated(Achievement.DEFEAT_FALSE_KNIGHT);
+            AppModel.getInstance().save();
+
             return;
         }
 
@@ -106,16 +114,18 @@ public class FalseKnightModel extends EnemyModel {
     }
 
     @Override
-    public void onDashHit(int damage) { onNailHit(damage, facingDirection, position.x, false, facingDirection); }
-
-    @Override
-    public void onFireballHit(int damage, float facingDirection, float fireballCenterX) {
-        onNailHit(damage, this.facingDirection, fireballCenterX, false, facingDirection);
+    public void onDashHit(int damage, Save save) {
+        onNailHit(damage, facingDirection, position.x, false, facingDirection, save);
     }
 
     @Override
-    public void onScreamHit(int damage, float playerCenterX) {
-        onNailHit(damage, facingDirection, playerCenterX, false, facingDirection);
+    public void onFireballHit(int damage, float facingDirection, float fireballCenterX, Save save) {
+        onNailHit(damage, this.facingDirection, fireballCenterX, false, facingDirection, save);
+    }
+
+    @Override
+    public void onScreamHit(int damage, float playerCenterX, Save save) {
+        onNailHit(damage, facingDirection, playerCenterX, false, facingDirection, save);
     }
 
     public void enterPhaseTwo() {

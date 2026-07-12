@@ -21,6 +21,8 @@ public class PauseOverlay {
 
     public interface PauseMenuListener {
         void onResume();
+        void onOptions();
+        void onGuide();
         void onQuit();
     }
 
@@ -66,6 +68,24 @@ public class PauseOverlay {
         });
         table.add(resumeButton).row();
 
+        TextButton optionsBtn = new TextButton("OPTIONS", buttonStyle);
+        optionsBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                listener.onOptions();
+            }
+        });
+        table.add(optionsBtn).row();
+
+        TextButton guideBtn = new TextButton("GUIDE", buttonStyle);
+        guideBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                listener.onGuide();
+            }
+        });
+        table.add(guideBtn).row();
+
         TextButton quitBtn = new TextButton("QUIT TO MENU", buttonStyle);
         quitBtn.addListener(new ClickListener() {
             @Override
@@ -83,6 +103,8 @@ public class PauseOverlay {
         this.visible = visible;
         if(visible) {
             Gdx.input.setInputProcessor(stage);
+            Gdx.input.setCursorCatched(false);
+            Gdx.graphics.setSystemCursor(com.badlogic.gdx.graphics.Cursor.SystemCursor.Arrow);
         }
     }
 

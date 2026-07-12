@@ -1,10 +1,9 @@
 package io.github.hollow.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.hollow.models.enums.Bench;
-import io.github.hollow.models.enums.Boss;
-import io.github.hollow.models.enums.BreakableWall;
-import io.github.hollow.models.enums.Charm;
+import io.github.hollow.Main;
+import io.github.hollow.models.enums.*;
 
 public class Save {
     private Bench lastBench;
@@ -22,6 +21,10 @@ public class Save {
 
     private boolean zoteMainDialogueEnded = false;
     private int zoteCurrentPrecept = 0;
+
+    private float duration;
+
+    private boolean[] killedEnemyTypes = new boolean[EnemyType.values().length];
 
     public Save(Bench lastBench) {
         this.lastBench = lastBench;
@@ -158,5 +161,44 @@ public class Save {
 
     public void setZoteCurrentPrecept(int zoteCurrentPrecept) {
         this.zoteCurrentPrecept = zoteCurrentPrecept;
+    }
+
+    public void addTime(float delta) {
+        duration += delta;
+    }
+
+    @JsonIgnore
+    public String getDurationStr() {
+        int hour = (int) (duration / 3600);
+        int min = (int) ((duration - hour * 3600) / 60);
+        int sec = (int) (duration - hour * 3600 - min * 60);
+
+        return hour + "h " + min + "m " + sec + "s";
+    }
+
+    public void setDuration(float duration) {
+        this.duration = duration;
+    }
+
+    public float getDuration() {
+        return duration;
+    }
+
+    public void setEnemyTypeKilled(EnemyType type) {
+        killedEnemyTypes[type.ordinal()] = true;
+    }
+
+    public boolean[] getKilledEnemyTypes() {
+        return killedEnemyTypes;
+    }
+
+    public void setKilledEnemyTypes(boolean[] killedEnemyTypes) {
+        this.killedEnemyTypes = killedEnemyTypes;
+    }
+
+    @JsonIgnore
+    public boolean hasKilledAllEnemyTypes() {
+        for (boolean killed : killedEnemyTypes) if (!killed) return false;
+        return true;
     }
 }

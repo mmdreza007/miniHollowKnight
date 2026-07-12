@@ -2,7 +2,9 @@ package io.github.hollow.Controllers;
 
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ButtonMenuModel;
+import io.github.hollow.models.Save;
 import io.github.hollow.models.enums.Music;
+import io.github.hollow.navigation.PauseReturnState;
 import io.github.hollow.navigation.ScreenRouter;
 import io.github.hollow.ui.UiManager;
 import io.github.hollow.views.*;
@@ -45,7 +47,14 @@ public class OptionsMenuController {
                 router.navigateToKeyboardOptions();
                 break;
             case 4:
-                router.navigateToMainMenu();
+                if (PauseReturnState.isActive()) {
+                    Save returnSave = PauseReturnState.getSave();
+                    int returnSlotId = PauseReturnState.getSlotId();
+                    PauseReturnState.clear();
+                    router.navigateToPlayScreen(returnSave, returnSlotId);
+                } else {
+                    router.navigateToMainMenu();
+                }
                 break;
         }
     }

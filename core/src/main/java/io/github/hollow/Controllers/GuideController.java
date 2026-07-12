@@ -2,7 +2,9 @@ package io.github.hollow.Controllers;
 
 import io.github.hollow.models.GuideEntry;
 import io.github.hollow.models.GuideModel;
+import io.github.hollow.models.Save;
 import io.github.hollow.models.enums.GuideCategory;
+import io.github.hollow.navigation.PauseReturnState;
 import io.github.hollow.navigation.ScreenRouter;
 
 import java.util.List;
@@ -56,6 +58,13 @@ public class GuideController {
     }
 
     public void back() {
-        router.navigateToOptions();
+        if (PauseReturnState.isActive()) {
+            Save returnSave = PauseReturnState.getSave();
+            int returnSlotId = PauseReturnState.getSlotId();
+            PauseReturnState.clear();
+            router.navigateToPlayScreen(returnSave, returnSlotId);
+        } else {
+            router.navigateToOptions();
+        }
     }
 }

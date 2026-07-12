@@ -21,6 +21,10 @@ import io.github.hollow.models.*;
 import io.github.hollow.models.enums.Charm;
 import io.github.hollow.models.enums.Music;
 import io.github.hollow.models.enums.Room;
+import io.github.hollow.navigation.GameScreenRouter;
+import io.github.hollow.navigation.PauseReturnState;
+import io.github.hollow.navigation.ScreenRouter;
+import io.github.hollow.ui.AchievementNotificationOverlay;
 import io.github.hollow.ui.UiManager;
 
 import java.util.Arrays;
@@ -55,7 +59,9 @@ public class PlayScreen implements Screen {
     private HeadsUpDisplay hud;
 
     private boolean isPaused = false;
-//    private PauseOverlay pauseOverlay;
+    private PauseOverlay pauseOverlay;
+
+    private final ScreenRouter router = new GameScreenRouter();
 
     private boolean isInventoryOpen = false;
     private CharmInventoryOverlay charmInventoryOverlay;
@@ -262,22 +268,36 @@ public class PlayScreen implements Screen {
             zoteDialogue = new ZoteDialogueOverlay(uiViewport, save, saveSlotId);
         }
 
-//        pauseOverlay = new PauseOverlay(uiViewport, new PauseOverlay.PauseMenuListener() {
-//            @Override
-//            public void onResume() {
-//                isPaused = false;
-//                pauseOverlay.setVisible(false);
-//                Gdx.input.setInputProcessor(inputProcessor);
-//            }
-//
-//            @Override
-//            public void onQuit() {
-//                UiManager.setScreen(new MainMenuScreen());
-//            }
-//        });
+        pauseOverlay = new PauseOverlay(uiViewport, new PauseOverlay.PauseMenuListener() {
+            @Override
+            public void onResume() {
+                isPaused = false;
+                pauseOverlay.setVisible(false);
+                Gdx.input.setInputProcessor(inputProcessor);
+                Gdx.input.setCursorCatched(true);
+            }
+
+            @Override
+            public void onOptions() {
+                PauseReturnState.set(save, saveSlotId);
+                router.navigateToOptions();
+            }
+
+            @Override
+            public void onGuide() {
+                PauseReturnState.set(save, saveSlotId);
+                router.navigateToGuide();
+            }
+
+            @Override
+            public void onQuit() {
+                router.navigateToMainMenu();
+            }
+        });
 
         charmController = new CharmController(save, saveSlotId);
-        charmInventoryOverlay = new CharmInventoryOverlay(uiViewport, charmController);
+        charmInventoryOverlay = new CharmInventoryOverlay(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(),
+            charmController);
 
         itemPickupOverlay = new ItemPickupOverlay(uiViewport);
         itemPickupOverlay.setListener(() -> Gdx.input.setInputProcessor(inputProcessor));
@@ -382,6 +402,8 @@ public class PlayScreen implements Screen {
     public void render(float delta) {
         if(delta > 0.03f)
             delta = 0.03f;
+        save.addTime(delta);
+        AppModel.getInstance().save();
 
         if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)) {
             if(isInventoryOpen) {
@@ -397,7 +419,7 @@ public class PlayScreen implements Screen {
             }
             else {
                 isPaused = !isPaused;
-//                pauseOverlay.setVisible(isPaused);
+                pauseOverlay.setVisible(isPaused);
                 if (!isPaused) {
                     Gdx.input.setInputProcessor(inputProcessor);
                     Gdx.input.setCursorCatched(true);
@@ -419,6 +441,7 @@ public class PlayScreen implements Screen {
 
                 if (!isInventoryOpen) {
                     Gdx.input.setInputProcessor(inputProcessor);
+                    Gdx.input.setCursorCatched(true);
                 }
             }
         }
@@ -663,15 +686,15 @@ public class PlayScreen implements Screen {
 //            shapeRenderer.point(zoteModel.getPosition().x, zoteModel.getPosition().y, 0);
 //        }
 
-        if(mapHelper.getFalseKnight() != null) {
-            Rectangle bossHitbox = mapHelper.getFalseKnight().getHitbox();
-            shapeRenderer.rect(bossHitbox.x, bossHitbox.y, bossHitbox.width, bossHitbox.height);
-
-            shapeRenderer.setColor(Color.WHITE);
-
-            Rectangle slamHitbox = mapHelper.getFalseKnight().getMaceSlamHitbox();
-            shapeRenderer.rect(slamHitbox.x, slamHitbox.y, slamHitbox.width, slamHitbox.height);
-        }
+//        if(mapHelper.getFalseKnight() != null) {
+//            Rectangle bossHitbox = mapHelper.getFalseKnight().getHitbox();
+//            shapeRenderer.rect(bossHitbox.x, bossHitbox.y, bossHitbox.width, bossHitbox.height);
+//
+//            shapeRenderer.setColor(Color.WHITE);
+//
+//            Rectangle slamHitbox = mapHelper.getFalseKnight().getMaceSlamHitbox();
+//            shapeRenderer.rect(slamHitbox.x, slamHitbox.y, slamHitbox.width, slamHitbox.height);
+//        }
 
         shapeRenderer.end();
 
@@ -684,10 +707,13 @@ public class PlayScreen implements Screen {
             zoteDialogue.draw(spriteBatch, shapeRenderer);
         }
 
-//        pauseOverlay.updateAndDraw(delta);
+        pauseOverlay.updateAndDraw(delta);
         charmInventoryOverlay.updateAndDraw(delta);
 
         itemPickupOverlay.updateAndDraw(spriteBatch, shapeRenderer);
+
+        AchievementNotificationOverlay.getInstance().update(Gdx.graphics.getDeltaTime());
+        AchievementNotificationOverlay.getInstance().render();
     }
 
     public void spawnDustParticle(float x, float y, boolean isDestroyed, int attackDirection, int wallId) {
@@ -1057,9 +1083,10 @@ public class PlayScreen implements Screen {
     public void resize(int width, int height) {
         viewport.update(width, height, false);
         uiViewport.update(width, height, false);
-//        pauseOverlay.resize(width, height);
+        pauseOverlay.resize(width, height);
         charmInventoryOverlay.resize(width, height);
         itemPickupOverlay.resize(width, height);
+        AchievementNotificationOverlay.getInstance().resize(width, height);
     }
 
     @Override
@@ -1092,9 +1119,9 @@ public class PlayScreen implements Screen {
             effect.dispose();
         }
 
-//        if (pauseOverlay != null) {
-//            pauseOverlay.dispose();
-//        }
+        if (pauseOverlay != null) {
+            pauseOverlay.dispose();
+        }
 
         if (charmInventoryOverlay != null) {
             charmInventoryOverlay.dispose();
@@ -1123,13 +1150,13 @@ public class PlayScreen implements Screen {
         if (falseKnightView != null) {
             falseKnightView.dispose();
         }
+
+        AchievementNotificationOverlay.getInstance().dispose();
     }
 
     public void resetStateTime() {
         this.stateTime = 0f;
     }
-
-
 
     public ZoteModel getZoteModel() {
         return zoteModel;

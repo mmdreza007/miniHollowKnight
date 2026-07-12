@@ -1,6 +1,8 @@
 package io.github.hollow.models;
 
 import com.badlogic.gdx.math.Rectangle;
+import io.github.hollow.Controllers.AchievementManager;
+import io.github.hollow.models.enums.EnemyType;
 
 import java.lang.ref.PhantomReference;
 import java.util.function.BinaryOperator;
@@ -82,33 +84,37 @@ public class HuskModel extends EnemyModel {
 
     @Override
     public void onNailHit(int damage, int attackDirection, float sourceCenterX, boolean hasHeavyBlow,
-                          float playerFacingDir) {
-        takeDamage(damage, sourceCenterX, hasHeavyBlow);
+                          float playerFacingDir, Save save) {
+        takeDamage(damage, sourceCenterX, hasHeavyBlow, save);
         invulnerabilityTimer = 0.25f;
     }
 
     @Override
-    public void onDashHit(int damage) {
+    public void onDashHit(int damage, Save save) {
         health -= damage;
-        if(health <= 0)
+        if(health <= 0) {
             setCurrentState(State.DEATH);
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onEnemyKilled(save, EnemyType.HUSK);
+            AppModel.getInstance().save();
+        }
 
         this.invulnerabilityTimer = 0.25f;
     }
 
     @Override
-    public void onFireballHit(int damage, float facingDirection, float fireballCenterX) {
-        takeDamage(damage, fireballCenterX, false);
+    public void onFireballHit(int damage, float facingDirection, float fireballCenterX, Save save) {
+        takeDamage(damage, fireballCenterX, false, save);
         spellInvulnerabilityTimer = 0.35f;
     }
 
     @Override
-    public void onScreamHit(int damage, float playerCenterX) {
-        takeDamage(damage, playerCenterX, false);
+    public void onScreamHit(int damage, float playerCenterX, Save save) {
+        takeDamage(damage, playerCenterX, false, save);
         spellInvulnerabilityTimer = 0.5f;
     }
 
-    public void takeDamage(int damage, float sourceCenterX, boolean hasHeavyBlow) {
+    public void takeDamage(int damage, float sourceCenterX, boolean hasHeavyBlow, Save save) {
         if(currentState == State.DEATH)
             return;
 
@@ -116,6 +122,11 @@ public class HuskModel extends EnemyModel {
 
         if (this.health <= 0) {
             setCurrentState(State.DEATH);
+
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onEnemyKilled(save, EnemyType.HUSK);
+            AppModel.getInstance().save();
+
             return;
         }
 

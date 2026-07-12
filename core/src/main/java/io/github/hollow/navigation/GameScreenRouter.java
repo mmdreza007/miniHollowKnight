@@ -99,4 +99,10 @@ public class GameScreenRouter implements ScreenRouter {
             GuideModel.createDefault(), this, new CheatManager());
         UiManager.setScreen(new GuideMenuScreen(controller, AppModel.getInstance()));
     }
+
+    @Override
+    public void navigateToAchievements() {
+        AchievementController controller = new AchievementController(appModel, this);
+        UiManager.setScreen(new AchievementScreen(controller));
+    }
 }

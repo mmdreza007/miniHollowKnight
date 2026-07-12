@@ -6,6 +6,8 @@ import io.github.hollow.models.FalseKnightModel;
 import io.github.hollow.models.FalseKnightModel.Move;
 import io.github.hollow.models.FalseKnightModel.State;
 import io.github.hollow.models.PlayerModel;
+import io.github.hollow.models.Save;
+import io.github.hollow.models.enums.Achievement;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +25,7 @@ public class FalseKnightController {
 
     public static boolean update(float delta, FalseKnightModel boss, PlayerModel player,
                                  PlayerPhysicsController physicsController, List<Rectangle> solids,
-                                 Rectangle bossRoom, Rectangle bossRoomDoor, boolean doorAlreadyClosed) {
+                                 Rectangle bossRoom, Rectangle bossRoomDoor, boolean doorAlreadyClosed, Save save) {
 
         boss.update(delta);
         boss.addStateTimer(delta);
@@ -49,7 +51,7 @@ public class FalseKnightController {
         }
 
         if (boss.getState() == State.DEATH_FALL|| boss.getState() == State.DEATH_LAND || boss.isDead()) {
-            handleDeath(boss, delta, solids);
+            handleDeath(boss, delta, solids, save);
             return shouldCloseDoor;
         }
 
@@ -215,7 +217,7 @@ public class FalseKnightController {
             s != State.JUMP && s != State.JUMP_ATTACK;
     }
 
-    private static void handleDeath(FalseKnightModel boss, float delta, List<Rectangle> solids) {
+    private static void handleDeath(FalseKnightModel boss, float delta, List<Rectangle> solids, Save save) {
         if (boss.getState() == State.DEATH_FALL) {
             if (landedOnGround(boss, solids)) {
                 boss.setState(State.DEATH_LAND);
@@ -225,6 +227,8 @@ public class FalseKnightController {
         else if (boss.getState() == State.DEATH_LAND) {
             if (boss.getStateTimer() >= 1.1f) {
                 boss.setState(State.DEAD);
+                AchievementManager.onBossDefeated(Achievement.DEFEAT_FALSE_KNIGHT);
+                AchievementManager.onGameEnded(save);
             }
         }
     }

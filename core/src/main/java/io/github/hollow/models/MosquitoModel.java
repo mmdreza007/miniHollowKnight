@@ -2,6 +2,8 @@ package io.github.hollow.models;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import io.github.hollow.Controllers.AchievementManager;
+import io.github.hollow.models.enums.EnemyType;
 import io.github.hollow.models.enums.Music;
 
 public class MosquitoModel extends EnemyModel {
@@ -27,7 +29,7 @@ public class MosquitoModel extends EnemyModel {
 
     @Override
     public void onNailHit(int damage, int attackDirection, float sourceCenterX, boolean hasHeavyBlow,
-                          float playerFacingDir) {
+                          float playerFacingDir, Save save) {
         health -= damage;
         invulnerabilityTimer = 0.25f;
         if (health <= 0) {
@@ -35,6 +37,10 @@ public class MosquitoModel extends EnemyModel {
             rotation = 0;
             velocity.set(0, -600f);
             changeState(State.DEATH_AIR);
+
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onEnemyKilled(save, EnemyType.MOSQUITO);
+            AppModel.getInstance().save();
         }
         else {
             float knockbackX = 0, knockbackY = 0;
@@ -70,18 +76,22 @@ public class MosquitoModel extends EnemyModel {
     }
 
     @Override
-    public void onDashHit(int damage) {
+    public void onDashHit(int damage, Save save) {
         health -= damage;
         if (health <= 0) {
             Music.MOSQUITO_FLY_LOOP.getPlayer().stop();
             changeState(State.DEATH_AIR);
+
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onEnemyKilled(save, EnemyType.MOSQUITO);
+            AppModel.getInstance().save();
         }
 
         invulnerabilityTimer = 0.25f;
     }
 
     @Override
-    public void onFireballHit(int damage, float facingDirection, float fireballCenterX) {
+    public void onFireballHit(int damage, float facingDirection, float fireballCenterX, Save save) {
         spellInvulnerabilityTimer = 0.35f;
         health -= damage;
 
@@ -90,14 +100,19 @@ public class MosquitoModel extends EnemyModel {
             rotation = 0;
             velocity.set(facingDirection * 300f, -600f);
             changeState(State.DEATH_AIR);
-        } else {
+
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onEnemyKilled(save, EnemyType.MOSQUITO);
+            AppModel.getInstance().save();
+        }
+        else {
             velocity.set(facingDirection * 500f, 0);
             knockbackTimer = 0.18f;
         }
     }
 
     @Override
-    public void onScreamHit(int damage, float playerCenterX) {
+    public void onScreamHit(int damage, float playerCenterX, Save save) {
         spellInvulnerabilityTimer = 0.35f;
         health -= damage;
         if (health <= 0) {
@@ -105,6 +120,10 @@ public class MosquitoModel extends EnemyModel {
             rotation = 0;
             velocity.set(0, 500f);
             changeState(State.DEATH_AIR);
+
+            save.setKillCount(save.getKillCount() + 1);
+            AchievementManager.onEnemyKilled(save, EnemyType.MOSQUITO);
+            AppModel.getInstance().save();
         }
         else {
             velocity.set(0, 400f);

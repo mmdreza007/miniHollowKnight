@@ -10,7 +10,7 @@ public enum Biome {
 
     CITY_OF_TEARS("CITY OF TEARS",
         new Texture(Gdx.files.internal("pictures/saves/City_of_Tears.png")),
-        Music.CROSSROADS),
+        Music.CITY),
     ;
 
     private final String name;

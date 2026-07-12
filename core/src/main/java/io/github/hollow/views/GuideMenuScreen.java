@@ -106,7 +106,21 @@ public class GuideMenuScreen extends BaseMenuScreen {
         root.add(leftPanel).width(500).top().left().padRight(80);
         root.add(scrollPane).width(400).height(700).top().left();
 
+        Table backBtnWrapper = new Table();
+        backBtnWrapper.setFillParent(true);
+        backBtnWrapper.center().bottom().padBottom(50);
+
+        TextButton backBtn = new TextButton("BACK", buttonStyle);
+        backBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                controller.back();
+            }
+        });
+        backBtnWrapper.add(backBtn);
+
         stack.add(root);
+        stack.add(backBtnWrapper);
 
         refreshDetailPanel();
     }

@@ -66,7 +66,7 @@ public class StartGameController {
     }
 
     public String getTime(int slotIndex) {
-        return "0s";
+        return appModel.getSaves()[slotIndex].getDurationStr();
     }
 
     public void handleHover(int buttonId) {

@@ -2,6 +2,7 @@ package io.github.hollow.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -39,10 +40,20 @@ public class CharmInventoryOverlay {
 
     private Table equippedCharmsDisplayRow;
     private Table notchesDisplayRow;
+    private Table charmsGrid;
+    private Table leftPane;
+
+    private Texture infoTexture;
+    private final Array<Texture> equippedTextures = new Array<>();
+    private final Array<Texture> gridTextures = new Array<>();
 
     private final CharmController controller;
 
-    public CharmInventoryOverlay(FitViewport viewport, CharmController controller) {
+    private final OrthographicCamera camera = new OrthographicCamera();
+    private final FitViewport viewport;
+
+    public CharmInventoryOverlay(float worldWidth, float worldHeight, CharmController controller) {
+        viewport = new FitViewport(worldWidth, worldHeight, camera);
         stage = new Stage(viewport);
         this.controller = controller;
 
@@ -66,7 +77,7 @@ public class CharmInventoryOverlay {
         Table mainSplitTable = new Table();
         mainSplitTable.setFillParent(true);
 
-        Table leftPane = new Table();
+        leftPane = new Table();
         leftPane.padLeft(100).padTop(100);
 
         Label equippedHeader = new Label(LanguageController.getText("equippedCharms"),
@@ -82,38 +93,8 @@ public class CharmInventoryOverlay {
         Image horizontalDivider = new Image(texture);
         leftPane.add(horizontalDivider).fillX().height(2).pad(10, 20, 15, 20).row();
 
-        Table charmsGrid = new Table();
+        charmsGrid = new Table();
         charmsGrid.top().left();
-
-        int columnCounter = 0;
-        for (int i = 0; i < Charm.values().length; i++) {
-            Charm charm = Charm.values()[i];
-            Texture charmTex = new Texture(Gdx.files.internal(charm.getImagePath(controller.isCharmUnlocked(i))));
-            Image charmImgButton = new Image(charmTex);
-
-            if(controller.isCharmUnlocked(i)) {
-                charmImgButton.addListener(new ClickListener() {
-                    @Override
-                    public void clicked(InputEvent event, float x, float y) {
-                        updateDetailedPane(charm);
-
-                        if (getTapCount() == 2) {
-                            if (controller.toggleCharm(charm)) {
-                                refreshEquippedDisplay();
-                                refreshNotchesDisplay();
-                            }
-                        }
-                    }
-                });
-            }
-
-            charmsGrid.add(charmImgButton).size(80, 80).pad(15);
-            columnCounter++;
-            if (columnCounter >= 4) {
-                charmsGrid.row();
-                columnCounter = 0;
-            }
-        }
         leftPane.add(charmsGrid).expand().top().left().padLeft(20);
 
         Table rightPane = new Table();
@@ -147,6 +128,7 @@ public class CharmInventoryOverlay {
         masterStack.add(mainSplitTable);
         stage.addActor(masterStack);
 
+        refreshCharmsGrid();
         refreshEquippedDisplay();
         refreshNotchesDisplay();
         if (Charm.values().length > 0) {
@@ -154,15 +136,63 @@ public class CharmInventoryOverlay {
         }
     }
 
+    private void refreshCharmsGrid() {
+        charmsGrid.clearChildren();
+        for (Texture tex : gridTextures) {
+            tex.dispose();
+        }
+        gridTextures.clear();
+
+        int columnCounter = 0;
+        for (int i = 0; i < Charm.values().length; i++) {
+            final Charm charm = Charm.values()[i];
+            boolean unlocked = controller.isCharmUnlocked(i);
+
+            Texture charmTex = new Texture(Gdx.files.internal(charm.getImagePath(unlocked)));
+            gridTextures.add(charmTex);
+            Image charmImgButton = new Image(charmTex);
+
+            if (unlocked) {
+                charmImgButton.addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        updateDetailedPane(charm);
+
+                        if (getTapCount() == 2) {
+                            if (controller.toggleCharm(charm)) {
+                                refreshEquippedDisplay();
+                                refreshNotchesDisplay();
+                            }
+                        }
+                    }
+                });
+            }
+
+            charmsGrid.add(charmImgButton).size(80, 80).pad(15);
+            columnCounter++;
+            if (columnCounter >= 4) {
+                charmsGrid.row();
+                columnCounter = 0;
+            }
+        }
+    }
+
     private void refreshEquippedDisplay() {
         equippedCharmsDisplayRow.clearChildren();
+        for (Texture tex : equippedTextures) {
+            tex.dispose();
+        }
+        equippedTextures.clear();
+
         Array<Charm> equipped = controller.getEquippedCharms();
 
         for(Charm charm : equipped) {
             Stack backboardStack = new Stack();
             backboardStack.add(new Image(backboardTexture));
 
-            Image charmImage = new Image(new Texture(Gdx.files.internal(charm.getImagePath())));
+            Texture equippedTex = new Texture(Gdx.files.internal(charm.getImagePath()));
+            equippedTextures.add(equippedTex);
+            Image charmImage = new Image(equippedTex);
             charmImage.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -187,7 +217,11 @@ public class CharmInventoryOverlay {
     }
 
     private void updateDetailedPane(Charm charm) {
-        infoCharmImage.setDrawable(new Image(new Texture(Gdx.files.internal(charm.getImagePath()))).getDrawable());
+        if (infoTexture != null) {
+            infoTexture.dispose();
+        }
+        infoTexture = new Texture(Gdx.files.internal(charm.getImagePath()));
+        infoCharmImage.setDrawable(new Image(infoTexture).getDrawable());
         infoCharmName.setText(charm.getName());
         infoCharmDescription.setText(charm.getDescription());
 
@@ -216,8 +250,20 @@ public class CharmInventoryOverlay {
     public void setVisible(boolean visible) {
         this.visible = visible;
         if(visible) {
+            refreshCharmsGrid();
+            refreshEquippedDisplay();
+            refreshNotchesDisplay();
+
             Gdx.input.setInputProcessor(stage);
+            Gdx.input.setCursorCatched(false);
+            Gdx.graphics.setSystemCursor(com.badlogic.gdx.graphics.Cursor.SystemCursor.Arrow);
         }
+    }
+
+    public void refresh() {
+        refreshCharmsGrid();
+        refreshEquippedDisplay();
+        refreshNotchesDisplay();
     }
 
     public void updateAndDraw(float delta) {
@@ -240,5 +286,19 @@ public class CharmInventoryOverlay {
         whiteNotch.dispose();
         blackNotch.dispose();
         backboardTexture.dispose();
+
+        for (Texture tex : gridTextures) {
+            tex.dispose();
+        }
+        for (Texture tex : equippedTextures) {
+            tex.dispose();
+        }
+        if (infoTexture != null) {
+            infoTexture.dispose();
+        }
+    }
+
+    public Stage getStage() {
+        return stage;
     }
 }

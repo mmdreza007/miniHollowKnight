@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import io.github.hollow.Controllers.AchievementManager;
 import io.github.hollow.models.Save;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ZoteModel;
@@ -75,6 +76,7 @@ public class ZoteDialogueOverlay {
                     save.setZoteCurrentPrecept(nextPrecept);
                     AppModel.getInstance().setSave(saveSlotId, save);
                     finished = true;
+                    AchievementManager.onZotePreceptTaken(save.getZoteCurrentPrecept(), precepts.length);
                 }
             }
 

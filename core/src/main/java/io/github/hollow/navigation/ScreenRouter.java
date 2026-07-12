@@ -12,4 +12,5 @@ public interface ScreenRouter {
     void navigateToStartGame();
     void navigateToPlayScreen(Save save, int slotId);
     void navigateToGuide();
+    void navigateToAchievements();
 }

@@ -31,13 +31,13 @@ public abstract class EnemyModel {
     public abstract boolean isDead();
 
     public abstract void onNailHit(int damage, int attackDirection, float sourceCenterX, boolean hasHeavyBlow,
-                                   float playerFacingDir);
+                                   float playerFacingDir, Save save);
 
-    public abstract void onDashHit(int damage);
+    public abstract void onDashHit(int damage, Save save);
 
-    public abstract void onFireballHit(int damage, float facingDirection, float fireballCenterX);
+    public abstract void onFireballHit(int damage, float facingDirection, float fireballCenterX, Save save);
 
-    public abstract void onScreamHit(int damage, float playerCenterX);
+    public abstract void onScreamHit(int damage, float playerCenterX, Save save);
 
     public Rectangle getHitbox() {
         return bounds;

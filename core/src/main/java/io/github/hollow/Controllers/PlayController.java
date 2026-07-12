@@ -110,7 +110,7 @@ public class PlayController {
 
                 boolean hasHeavyBlow = save.isCharmEquipped(Charm.HEAVY_BLOW.ordinal());
                 enemy.onNailHit(nailDamage, attackDirection, playerCenterX, hasHeavyBlow,
-                    playerModel.getFacingDirection());
+                    playerModel.getFacingDirection(), save);
 
                 Music.ENEMY_DAMAGE.getPlayer().run();
 
@@ -214,7 +214,7 @@ public class PlayController {
             if (!falseKnight.isDead()) {
                 boolean shouldClose = FalseKnightController.update(delta, falseKnight, playerModel,
                     physicsController, getSolidRectangles(save), model.getBossRoomRectangle(),
-                    model.getBossRoomDoorRectangle(), model.isBossDoorClosed());
+                    model.getBossRoomDoorRectangle(), model.isBossDoorClosed(), save);
 
                 if (shouldClose && !model.isBossDoorClosed()) {
                     model.setBossDoorClosed(true);
@@ -234,7 +234,7 @@ public class PlayController {
                         if (enemy instanceof CrystalGuardianModel) {
                             CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy, model.getActiveCrystalLasers());
                         }
-                        enemy.onDashHit(playerModel.getNailDamage());
+                        enemy.onDashHit(playerModel.getNailDamage(), save);
                         Music.ENEMY_DAMAGE.getPlayer().run();
                     }
                 }
@@ -275,9 +275,11 @@ public class PlayController {
                     if (!enemy.isDead() && enemy.getSpellInvulnerabilityTimer() <= 0) {
                         if (fireball.getBounds().overlaps(enemy.getHitbox())) {
                             if (enemy instanceof CrystalGuardianModel) {
-                                CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy, model.getActiveCrystalLasers());
+                                CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy,
+                                    model.getActiveCrystalLasers());
                             }
-                            enemy.onFireballHit(fireball.getDamage(), fireball.getFacingDirection(), fireballCenterX);
+                            enemy.onFireballHit(fireball.getDamage(), fireball.getFacingDirection(), fireballCenterX,
+                                save);
                             Music.ENEMY_DAMAGE.getPlayer().run();
                         }
                     }
@@ -302,9 +304,10 @@ public class PlayController {
                 if (!enemy.isDead() && enemy.getSpellInvulnerabilityTimer() <= 0) {
                     if (scream.getBounds().overlaps(enemy.getHitbox())) {
                         if (enemy instanceof CrystalGuardianModel) {
-                            CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy, model.getActiveCrystalLasers());
+                            CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy,
+                                model.getActiveCrystalLasers());
                         }
-                        enemy.onScreamHit(scream.getDamage(), playerCenterX);
+                        enemy.onScreamHit(scream.getDamage(), playerCenterX, save);
                         Music.ENEMY_DAMAGE.getPlayer().run();
                     }
                 }

@@ -15,8 +15,8 @@
             "scale": 0.5,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 4604,
-                "y": 547
+                "x": 2400,
+                "y": 1601
             }
         },
         "tsx/cityRoom1.tmx": {
@@ -26,8 +26,8 @@
             "scale": 0.5,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 804,
-                "y": 581
+                "x": 1766,
+                "y": 591
             }
         },
         "tsx/city_floor.tsx": {

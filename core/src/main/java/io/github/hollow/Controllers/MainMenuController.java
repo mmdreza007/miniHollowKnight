@@ -57,6 +57,7 @@ public class MainMenuController {
                 router.navigateToGuide();
                 break;
             case 3:
+                router.navigateToAchievements();
                 break;
             case 4:
                 onQuitClicked();
