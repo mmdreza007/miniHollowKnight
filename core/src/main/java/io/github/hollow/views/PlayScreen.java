@@ -147,6 +147,8 @@ public class PlayScreen implements Screen {
     private ZoteView zoteView;
     private ZoteDialogueOverlay zoteDialogue;
 
+    private ParticleEffect backgroundParticle;
+
     public PlayScreen(Save save, int saveSlotId, Room room, String spawnPointName) {
         this.save = save;
         this.saveSlotId = saveSlotId;
@@ -304,6 +306,11 @@ public class PlayScreen implements Screen {
 
         activeEffects = new Array<>();
 
+        backgroundParticle = new ParticleEffect();
+        backgroundParticle.load(Gdx.files.internal(room.getBiome().getParticlePath()),
+            Gdx.files.internal("particles"));
+        backgroundParticle.start();
+
         huskView = new HuskView();
         tiktikView = new TiktikView();
         crystalGuardianView = new CrystalGuardianView();
@@ -430,6 +437,8 @@ public class PlayScreen implements Screen {
             }
         }
 
+        handleCheats();
+
         if(inputProcessor.isInventory()) {
             if (!isPaused) {
                 isInventoryOpen = !isInventoryOpen;
@@ -524,13 +533,25 @@ public class PlayScreen implements Screen {
         camera.position.set(camX + ScreenShake.getOffsetX(), camY + ScreenShake.getOffsetY(), 0f);
         camera.update();
 
+        spriteBatch.setProjectionMatrix(camera.combined);
+
+        float animationDelta = (isPaused || (isInventoryOpen && !isPeeking)) ? 0 : delta;
+
         ScreenUtils.clear(0.04f, 0.05f, 0.12f, 1f);
 
         renderer.setView(camera);
         renderer.render(backgroundLayers);
+
+        spriteBatch.begin();
+
+        backgroundParticle.setPosition(camera.position.x, camera.position.y);
+        backgroundParticle.update(animationDelta);
+        backgroundParticle.draw(spriteBatch);
+
+        spriteBatch.end();
+
         renderer.render(closeBackgroundLayers);
 
-        spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();
 
         for (int i = 0; i < playController.getBreakableWalls().size(); i++) {
@@ -541,13 +562,13 @@ public class PlayScreen implements Screen {
             }
             float currentOffset = wallOffsetAmounts[i] * wallOffsetDirs[i];
             if (!save.getBrokenWalls(id)) {
-                spriteBatch.draw(breakableWallTexture, rectangle.x - 20 + currentOffset, rectangle.y, rectangle.width + 50, rectangle.height);
+                spriteBatch.draw(breakableWallTexture, rectangle.x - 20 + currentOffset, rectangle.y,
+                    rectangle.width + 50, rectangle.height);
             } else {
-                spriteBatch.draw(ruinedWallTexture, rectangle.x - 10, rectangle.y, rectangle.width + 20, 60);
+                spriteBatch.draw(ruinedWallTexture, rectangle.x - 10, rectangle.y,
+                    rectangle.width + 20, 60);
             }
         }
-
-        float animationDelta = (isPaused || (isInventoryOpen && !isPeeking)) ? 0 : delta;
 
         drawAnimations(animationDelta);
 
@@ -622,7 +643,7 @@ public class PlayScreen implements Screen {
 
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-//
+
 //        shapeRenderer.setColor(Color.GREEN);
 //        shapeRenderer.rect(playerModel.getCharPos().x, playerModel.getCharPos().y,
 //            PlayerModel.getCharWidth(), PlayerModel.getCharHeight());
@@ -819,6 +840,9 @@ public class PlayScreen implements Screen {
         else if(playerModel.isRespawning()) {
             stateTime += delta;
             frame = hazardDamageAnimation.getKeyFrame(stateTime, false);
+        }
+        else if(playerModel.isFlying()) {
+            frame = idleAnimation.getKeyFrame(0, true);
         }
         else if (playerModel.isDashing()) {
             stateTime += delta;
@@ -1079,6 +1103,38 @@ public class PlayScreen implements Screen {
         }
     }
 
+    private void handleCheats() {
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.F1)) {
+            UiManager.setScreen(new PlayScreen(save, saveSlotId, Room.CITY_ROOM1, "ENTRANCE0",
+                playerModel));
+            return;
+        }
+
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.F2)) {
+            playerModel.setFlying(!playerModel.isFlying());
+        }
+
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.F3)) {
+            playerModel.setEmergencyHeal(!playerModel.isEmergencyHeal());
+        }
+
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.F4)) {
+            playerModel.setSoul(PlayerModel.getMaxSoul());
+        }
+
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.F5)) {
+            playerModel.setGodMode(!playerModel.isGodMode());
+        }
+
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.F6)) {
+            for (EnemyModel enemy : playController.getAllEnemies()) {
+                if (!enemy.isDead()) {
+                    enemy.onDashHit(9999, save);
+                }
+            }
+        }
+    }
+
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, false);
@@ -1150,6 +1206,8 @@ public class PlayScreen implements Screen {
         if (falseKnightView != null) {
             falseKnightView.dispose();
         }
+
+        backgroundParticle.dispose();
 
         AchievementNotificationOverlay.getInstance().dispose();
     }

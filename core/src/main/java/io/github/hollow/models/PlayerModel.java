@@ -88,6 +88,10 @@ public class PlayerModel {
 
     private int spellType;
 
+    private boolean flying = false;
+    private boolean godMode = false;
+    private boolean emergencyHeal = false;
+
     public PlayerModel(Vector2 spawnPoint) {
         this.charPos = new Vector2(spawnPoint.x - CHAR_WIDTH / 2, spawnPoint.y);
         this.velocity = new Vector2(0, 0);
@@ -554,5 +558,29 @@ public class PlayerModel {
 
     public void setSpellType(int spellType) {
         this.spellType = spellType;
+    }
+
+    public boolean isFlying() {
+        return flying;
+    }
+
+    public void setFlying(boolean flying) {
+        this.flying = flying;
+    }
+
+    public boolean isGodMode() {
+        return godMode;
+    }
+
+    public void setGodMode(boolean godMode) {
+        this.godMode = godMode;
+    }
+
+    public boolean isEmergencyHeal() {
+        return emergencyHeal;
+    }
+
+    public void setEmergencyHeal(boolean emergencyHeal) {
+        this.emergencyHeal = emergencyHeal;
     }
 }

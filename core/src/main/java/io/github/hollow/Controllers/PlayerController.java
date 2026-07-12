@@ -33,6 +33,30 @@ public class PlayerController {
     }
 
     public void handleInput(float delta) {
+        if (playerModel.isFlying()) {
+            playerModel.getVelocity().y = 0;
+
+            if (inputProcessor.isMoveUp())
+                playerModel.setVelocityY(playerModel.getVelocity().y + PlayerModel.getMoveSpeed());
+
+            if (inputProcessor.isMoveDown())
+                playerModel.setVelocityY(playerModel.getVelocity().y - PlayerModel.getMoveSpeed());
+
+            playerModel.getVelocity().x = 0;
+
+            if (inputProcessor.isMoveLeft()) {
+                playerModel.setVelocityX(playerModel.getVelocity().x - PlayerModel.getMoveSpeed());
+                playerModel.setFacingDirection(-1);
+            }
+
+            if (inputProcessor.isMoveRight()) {
+                playerModel.setVelocityX(playerModel.getVelocity().x + PlayerModel.getMoveSpeed());
+                playerModel.setFacingDirection(1);
+            }
+
+            return;
+        }
+
         if (playerModel.isDashing()) return;
 
         if (playerModel.isFocusGetPlayed() || playerModel.isFocusEndPlayed()) {

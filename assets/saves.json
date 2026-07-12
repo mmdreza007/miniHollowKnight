@@ -4,13 +4,13 @@
     "gameDuration" : 0.0,
     "bossDefeat" : [ false ],
     "brokenWalls" : [ false ],
-    "deathCount" : 0,
-    "killCount" : 21,
+    "deathCount" : 3,
+    "killCount" : 39,
     "unlockedCharms" : [ true, true, true, true, false, true, true, true ],
     "equippedCharms" : [ true, true, true, false, false, false, false, false ],
     "zoteMainDialogueEnded" : true,
     "zoteCurrentPrecept" : 0,
-    "duration" : 469.68817,
+    "duration" : 1272.2771,
     "killedEnemyTypes" : [ true, true, true, true ]
   }, {
     "lastBench" : "SPAWN",
@@ -38,7 +38,20 @@
     "zoteCurrentPrecept" : 0,
     "duration" : 92.00147,
     "killedEnemyTypes" : [ false, false, false, false ]
-  }, null ],
+  }, {
+    "lastBench" : "SPAWN",
+    "gameDuration" : 0.0,
+    "bossDefeat" : [ false ],
+    "brokenWalls" : [ false ],
+    "deathCount" : 0,
+    "killCount" : 2,
+    "unlockedCharms" : [ true, true, true, true, false, true, true, true ],
+    "equippedCharms" : [ true, true, true, false, false, false, false, false ],
+    "zoteMainDialogueEnded" : false,
+    "zoteCurrentPrecept" : 0,
+    "duration" : 75.24594,
+    "killedEnemyTypes" : [ false, false, false, false ]
+  } ],
   "musicVolume" : 1.0,
   "soundVolume" : 1.0,
   "masterVolume" : 1.0,

@@ -92,6 +92,9 @@ public class PlayerPhysicsController {
                 model.setVelocityX(0);
             }
         }
+        else if(model.isFlying()) {
+
+        }
         else {
             if(!model.isOnGround()) {
                 model.setVelocityY(model.getVelocity().y + PlayerModel.getGravity() * delta);
@@ -125,7 +128,7 @@ public class PlayerPhysicsController {
     }
 
     public void checkHazardCollisions(List<Rectangle> spikes) {
-        if(model.isRespawning())
+        if(model.isRespawning() || model.isGodMode())
             return;
 
         for(Rectangle spike : spikes) {
@@ -145,6 +148,8 @@ public class PlayerPhysicsController {
 
 
     public void takeDamage(int damage, float hazard) {
+        if(model.isGodMode()) return;
+
         if(model.getInvulnerabilityTimer() > 0 || model.getHealth() <= 0 ||
             (model.isDashing() && save.isCharmEquipped(Charm.SHARP_SHADOW.ordinal())))
             return;
@@ -158,17 +163,23 @@ public class PlayerPhysicsController {
         model.setDashing(false);
 
         if(model.getHealth() <= 0) {
-            model.setDead(true);
-            model.setDeathTimer(1.44f);
-            model.setVelocityX(0);
-            model.setVelocityY(0);
+            if (model.isEmergencyHeal()) {
+                model.setHealth(1);
+                model.setEmergencyHeal(false);
+            }
+            else {
+                model.setDead(true);
+                model.setDeathTimer(1.44f);
+                model.setVelocityX(0);
+                model.setVelocityY(0);
 
-            save.setDeathCount(save.getDeathCount() + 1);
-            AppModel.getInstance().save();
+                save.setDeathCount(save.getDeathCount() + 1);
+                AppModel.getInstance().save();
 
-            Music.HERO_DEATH.getPlayer().run();
+                Music.HERO_DEATH.getPlayer().run();
 
-            return;
+                return;
+            }
         }
 
         model.setInvulnerabilityTimer(PlayerModel.getInvulnerabilityDuration());
@@ -272,6 +283,8 @@ public class PlayerPhysicsController {
 
 
     public void applyNailPushback(int damage, float sourceCenterX) {
+        if(model.isGodMode()) return;
+
         if (model.getInvulnerabilityTimer() > 0 || model.getHealth() <= 0 ||
             (model.isDashing() && save.isCharmEquipped(Charm.SHARP_SHADOW.ordinal())))
             return;
@@ -282,12 +295,18 @@ public class PlayerPhysicsController {
         interruptHealing();
 
         if (model.getHealth() <= 0) {
-            model.setDead(true);
-            model.setDeathTimer(1.44f);
-            model.setVelocityX(0);
-            model.setVelocityY(0);
-            Music.HERO_DEATH.getPlayer().run();
-            return;
+            if (model.isEmergencyHeal()) {
+                model.setHealth(1);
+                model.setEmergencyHeal(false);
+            }
+            else {
+                model.setDead(true);
+                model.setDeathTimer(1.44f);
+                model.setVelocityX(0);
+                model.setVelocityY(0);
+                Music.HERO_DEATH.getPlayer().run();
+                return;
+            }
         }
 
         model.setInvulnerabilityTimer(0.5f);
