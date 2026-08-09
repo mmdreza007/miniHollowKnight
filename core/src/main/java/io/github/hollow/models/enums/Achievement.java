@@ -1,15 +1,22 @@
 package io.github.hollow.models.enums;
 
+import io.github.hollow.Controllers.LanguageController;
+
 public enum Achievement {
-    COMPLETION("Completion", "End the game.",
+    COMPLETION("achievement.completion.title",
+        "achievement.completion.description",
         "pictures/achievements/completion.png"),
-    SPEEDRUN("Speedrun", "End the game in under 3 minutes.",
+    SPEEDRUN("achievement.speedrun.title",
+        "achievement.speedrun.description",
         "pictures/achievements/speedrun.png"),
-    TRUE_HUNTER("True Hunter", "Kill every enemy type.",
+    TRUE_HUNTER("achievement.trueHunter.title",
+        "achievement.trueHunter.description",
         "pictures/achievements/trueHunter.png"),
-    DEFEAT_FALSE_KNIGHT("Defeat False Knight", "Defeat the False Knight boss.",
+    DEFEAT_FALSE_KNIGHT("achievement.defeatFalseKnight.title",
+        "achievement.defeatFalseKnight.description",
         "pictures/achievements/falseKnight.png"),
-    BIG_FAN("Big Fan", "Take all of Zote's precepts.",
+    BIG_FAN("achievement.bigFan.title",
+        "achievement.bigFan.description",
         "pictures/achievements/bigFan.png");
 
     private final String title;
@@ -22,7 +29,15 @@ public enum Achievement {
         this.iconPath = iconPath;
     }
 
-    public String getTitle() { return title; }
-    public String getDescription() { return description; }
-    public String getIconPath() { return iconPath; }
+    public String getTitle() {
+        return LanguageController.getText(title);
+    }
+
+    public String getDescription() {
+        return LanguageController.getText(description);
+    }
+
+    public String getIconPath() {
+        return iconPath;
+    }
 }

@@ -10,18 +10,20 @@ public class FireballModel {
     private final float facingDirection;
     private float stateTime;
     private final int damage;
+    private final boolean isShadow;
 
     private static final float WIDTH = 360;
     private static final float HEIGHT = 180;
     private static final float SPEED = 2000;
 
-    public FireballModel(float x, float y, float facingDirection, int damage) {
+    public FireballModel(float x, float y, float facingDirection, int damage, boolean isShadow) {
         position = new Vector2(x, y);
         velocity = new Vector2(facingDirection * SPEED, 0);
         bounds = new Rectangle(x, y, WIDTH, HEIGHT);
         this.facingDirection = facingDirection;
         stateTime = 0;
         this.damage = damage;
+        this.isShadow = isShadow;
     }
 
     public void update(float delta) {
@@ -52,5 +54,9 @@ public class FireballModel {
 
     public int getDamage() {
         return damage;
+    }
+
+    public boolean isShadow() {
+        return isShadow;
     }
 }

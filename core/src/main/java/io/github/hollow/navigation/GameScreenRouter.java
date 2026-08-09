@@ -96,7 +96,7 @@ public class GameScreenRouter implements ScreenRouter {
     @Override
     public void navigateToGuide() {
         GuideController controller = new GuideController(
-            GuideModel.createDefault(), this, new CheatManager());
+            GuideModel.createDefault(), this);
         UiManager.setScreen(new GuideMenuScreen(controller, AppModel.getInstance()));
     }
 

@@ -18,6 +18,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.hollow.Controllers.*;
 import io.github.hollow.models.*;
+import io.github.hollow.models.enums.Bench;
 import io.github.hollow.models.enums.Charm;
 import io.github.hollow.models.enums.Music;
 import io.github.hollow.models.enums.Room;
@@ -72,6 +73,8 @@ public class PlayScreen implements Screen {
     private boolean wasInteractPressed = false;
     private boolean wasAnyInputPressed = false;
 
+    private BossDefeatOverlay bossDefeatOverlay;
+
     private float stateTime = 0f;
     private float[] secretRoomOpacity;
     private float[] wallOffsetDirs;
@@ -104,6 +107,10 @@ public class PlayScreen implements Screen {
     private Animation<TextureRegion> castFireballAnimation;
     private Animation<TextureRegion> castScreamAnimation;
     private Animation<TextureRegion> shadowDashAnimation;
+    private Animation<TextureRegion> castShadowFireballAnimation;
+    private Animation<TextureRegion> castShadowScreamAnimation;
+    private Animation<TextureRegion> shadowBallAnimation;
+    private Animation<TextureRegion> shadowScreamAnimation;
 
     private Animation<TextureRegion> mosquitoIdleAnimation;
     private Animation<TextureRegion> mosquitoTurnAnimation;
@@ -304,6 +311,19 @@ public class PlayScreen implements Screen {
         itemPickupOverlay = new ItemPickupOverlay(uiViewport);
         itemPickupOverlay.setListener(() -> Gdx.input.setInputProcessor(inputProcessor));
 
+        bossDefeatOverlay = new BossDefeatOverlay(uiViewport, new BossDefeatOverlay.EndMenuListener() {
+            @Override
+            public void onReset() {
+                AppModel.getInstance().setSave(saveSlotId, new Save(Bench.SPAWN));
+                router.navigateToPlayScreen(AppModel.getInstance().getSaves()[saveSlotId], saveSlotId);
+            }
+
+            @Override
+            public void onBackToMainMenu() {
+                router.navigateToMainMenu();
+            }
+        });
+
         activeEffects = new Array<>();
 
         backgroundParticle = new ParticleEffect();
@@ -369,6 +389,14 @@ public class PlayScreen implements Screen {
             0.06f);
         shadowDashAnimation = initAnimation("animations/shadowDash/Shadow Dash_%03d.png", 0, 10,
             0.035f);
+        castShadowFireballAnimation = initAnimation("animations/shadowSpells/Shadow Fireball Cast_%03d.png",
+            0, 4, 0.05f);
+        castShadowScreamAnimation = initAnimation("animations/shadowSpells/Shadow Scream_%03d.png",
+            0, 10, 0.05f);
+        shadowBallAnimation = initAnimation("animations/shadowSpells/ShadowBall_%03d.png", 0, 5,
+            0.05f);
+        shadowScreamAnimation = initAnimation("animations/shadowSpells/ShadowScream_%03d.png", 0, 11,
+            0.033f);
 
         mosquitoIdleAnimation = initAnimation("animations/mosquito/Idle_%03d.png", 0, 7,
             0.07f);
@@ -435,6 +463,12 @@ public class PlayScreen implements Screen {
                     Gdx.input.setCursorCatched(false);
                 }
             }
+        }
+
+        if (mapHelper.getFalseKnight() != null && mapHelper.getFalseKnight().isDead() && !bossDefeatOverlay.isVisible()) {
+            bossDefeatOverlay.setStats(save.getDeathCount(), save.getKillCount(), save.getDurationStr());
+            bossDefeatOverlay.setVisible(true);
+            Gdx.input.setCursorCatched(false);
         }
 
         handleCheats();
@@ -602,9 +636,6 @@ public class PlayScreen implements Screen {
                 shapeRenderer.circle(pickup.getPosition().x, pickup.getPosition().y, ItemPickupModel.getRadius(), 32);
             }
         }
-        if (mapHelper.getFalseKnight() != null) {
-            falseKnightView.drawWave(shapeRenderer, mapHelper.getFalseKnight());
-        }
         shapeRenderer.end();
 
         renderer.render(mainLayers);
@@ -730,6 +761,7 @@ public class PlayScreen implements Screen {
 
         pauseOverlay.updateAndDraw(delta);
         charmInventoryOverlay.updateAndDraw(delta);
+        bossDefeatOverlay.updateAndDraw(delta);
 
         itemPickupOverlay.updateAndDraw(spriteBatch, shapeRenderer);
 
@@ -762,6 +794,7 @@ public class PlayScreen implements Screen {
     private void drawFalseKnight() {
         if (mapHelper.getFalseKnight() != null) {
             falseKnightView.draw(spriteBatch, mapHelper.getFalseKnight());
+            falseKnightView.drawWave(spriteBatch, mapHelper.getFalseKnight());
         }
     }
 
@@ -899,16 +932,20 @@ public class PlayScreen implements Screen {
         }
         else if (playerModel.isCastingSpell()) {
             stateTime += delta;
+            boolean shadow = playerModel.isCastingShadowSpell();
+
             if(playerModel.getSpellType() == 1) {
-                frame = castScreamAnimation.getKeyFrame(stateTime, false);
-                if(castScreamAnimation.isAnimationFinished(stateTime)) {
+                Animation<TextureRegion> anim = shadow ? castShadowScreamAnimation : castScreamAnimation;
+                frame = anim.getKeyFrame(stateTime, false);
+                if (anim.isAnimationFinished(stateTime)) {
                     playerModel.setCastingSpell(false);
                     stateTime = 0;
                 }
             }
             else {
-                frame = castFireballAnimation.getKeyFrame(stateTime, false);
-                if (castFireballAnimation.isAnimationFinished(stateTime)) {
+                Animation<TextureRegion> anim = shadow ? castShadowFireballAnimation : castFireballAnimation;
+                frame = anim.getKeyFrame(stateTime, false);
+                if (anim.isAnimationFinished(stateTime)) {
                     playerModel.setCastingSpell(false);
                     stateTime = 0;
                 }
@@ -1075,7 +1112,8 @@ public class PlayScreen implements Screen {
 
     private void drawFireballs() {
         for (FireballModel fireball : playController.getActiveFireballs()) {
-            TextureRegion currentFrame = fireballAnimation.getKeyFrame(fireball.getStateTime(), true);
+            Animation<TextureRegion> anim = fireball.isShadow() ? shadowBallAnimation : fireballAnimation;
+            TextureRegion currentFrame = anim.getKeyFrame(fireball.getStateTime(), true);
 
             if (fireball.getFacingDirection() > 0 && currentFrame.isFlipX()) {
                 currentFrame.flip(true, false);
@@ -1094,9 +1132,10 @@ public class PlayScreen implements Screen {
     }
 
     private void drawScreams() {
-        for(ScreamModel scream : playController.getActiveScreams()) {
-            TextureRegion frame = screamAnimation.getKeyFrame(scream.getStateTime(), false);
-            if(frame != null) {
+        for (ScreamModel scream : playController.getActiveScreams()) {
+            Animation<TextureRegion> anim = scream.isShadow() ? shadowScreamAnimation : screamAnimation;
+            TextureRegion frame = anim.getKeyFrame(scream.getStateTime(), false);
+            if (frame != null) {
                 spriteBatch.draw(frame, scream.getBounds().x, scream.getBounds().y,
                     scream.getBounds().width, scream.getBounds().height);
             }
@@ -1141,6 +1180,7 @@ public class PlayScreen implements Screen {
         uiViewport.update(width, height, false);
         pauseOverlay.resize(width, height);
         charmInventoryOverlay.resize(width, height);
+        bossDefeatOverlay.resize(width, height);
         itemPickupOverlay.resize(width, height);
         AchievementNotificationOverlay.getInstance().resize(width, height);
     }
@@ -1205,6 +1245,10 @@ public class PlayScreen implements Screen {
 
         if (falseKnightView != null) {
             falseKnightView.dispose();
+        }
+
+        if (bossDefeatOverlay != null) {
+            bossDefeatOverlay.dispose();
         }
 
         backgroundParticle.dispose();

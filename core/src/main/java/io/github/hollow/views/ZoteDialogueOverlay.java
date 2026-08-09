@@ -11,9 +11,11 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.hollow.Controllers.AchievementManager;
+import io.github.hollow.Controllers.LanguageController;
 import io.github.hollow.models.Save;
 import io.github.hollow.models.AppModel;
 import io.github.hollow.models.ZoteModel;
+import io.github.hollow.models.enums.Music;
 
 public class ZoteDialogueOverlay {
     private final Viewport uiViewport;
@@ -22,16 +24,70 @@ public class ZoteDialogueOverlay {
 
     private boolean isActive = false;
     private int currentTextIndex = 0;
-    private String[] mainDialogues = {
-        "Curse this miserable kingdom. Its inhabitants are mad, and its roads are ruins.",
-        "You there! Do not presume to interfere with a knight of my caliber.",
-        "I am Zote the Mighty! Remember the name."
+    private String[] mainDialogueKeys = {
+        "zote.dialogue.main1",
+        "zote.dialogue.main2",
+        "zote.dialogue.main3"
     };
 
-    private String[] precepts = {
-        "Precept One: 'Always Win Your Battles'. Losing a battle earns you nothing and teaches you nothing. Win your battles, or don't engage in them at all!",
-        "Precept Two: 'Never Let Them Laugh at You'. Fools laugh at everything, even at their superiors. But beware, laughter isn't harmless!",
-        "Precept Three: 'Always Be Rested'. Taking rest and relaxation is essential to maintaining your peak condition."
+    private String[] preceptKeys = {
+        "zote.precept1",
+        "zote.precept2",
+        "zote.precept3",
+        "zote.precept4",
+        "zote.precept5",
+        "zote.precept6",
+        "zote.precept7",
+        "zote.precept8",
+        "zote.precept9",
+        "zote.precept10",
+        "zote.precept11",
+        "zote.precept12",
+        "zote.precept13",
+        "zote.precept14",
+        "zote.precept15",
+        "zote.precept16",
+        "zote.precept17",
+        "zote.precept18",
+        "zote.precept19",
+        "zote.precept20",
+        "zote.precept21",
+        "zote.precept22",
+        "zote.precept23",
+        "zote.precept24",
+        "zote.precept25",
+        "zote.precept26",
+        "zote.precept27",
+        "zote.precept28",
+        "zote.precept29",
+        "zote.precept30",
+        "zote.precept31",
+        "zote.precept32",
+        "zote.precept33",
+        "zote.precept34",
+        "zote.precept35",
+        "zote.precept36",
+        "zote.precept37",
+        "zote.precept38",
+        "zote.precept39",
+        "zote.precept40",
+        "zote.precept41",
+        "zote.precept42",
+        "zote.precept43",
+        "zote.precept44",
+        "zote.precept45",
+        "zote.precept46",
+        "zote.precept47",
+        "zote.precept48",
+        "zote.precept49",
+        "zote.precept50",
+        "zote.precept51",
+        "zote.precept52",
+        "zote.precept53",
+        "zote.precept54",
+        "zote.precept55",
+        "zote.precept56",
+        "zote.precept57",
     };
 
     private Save save;
@@ -54,6 +110,7 @@ public class ZoteDialogueOverlay {
         this.zoteModel = zote;
         this.zoteModel.setCurrentState(ZoteModel.State.TALKING);
         this.zoteModel.getVelocity().set(0, 0);
+        Music.ZOTE_TALK.getPlayer().run();
     }
 
     public void update(float delta) {
@@ -64,25 +121,29 @@ public class ZoteDialogueOverlay {
 
             boolean finished = false;
             if (!save.isZoteMainDialogueEnded()) {
-                if (currentTextIndex >= mainDialogues.length) {
+                if (currentTextIndex >= mainDialogueKeys.length) {
                     save.setZoteMainDialogueEnded(true);
                     AppModel.getInstance().setSave(saveSlotId, save);
                     finished = true;
                 }
-            } else {
+            }
+            else {
                 if (currentTextIndex >= 1) {
                     int nextPrecept = save.getZoteCurrentPrecept() + 1;
-                    if (nextPrecept >= precepts.length) nextPrecept = 0;
+                    if (nextPrecept >= preceptKeys.length) nextPrecept = 0;
                     save.setZoteCurrentPrecept(nextPrecept);
                     AppModel.getInstance().setSave(saveSlotId, save);
                     finished = true;
-                    AchievementManager.onZotePreceptTaken(save.getZoteCurrentPrecept(), precepts.length);
+                    AchievementManager.onZotePreceptTaken(save.getZoteCurrentPrecept(), preceptKeys.length);
                 }
             }
 
             if (finished) {
                 isActive = false;
                 zoteModel.setCurrentState(ZoteModel.State.IDLE);
+            }
+            else {
+                Music.ZOTE_TALK.getPlayer().run();
             }
         }
     }
@@ -108,16 +169,16 @@ public class ZoteDialogueOverlay {
 
         String textToDraw;
         if (!save.isZoteMainDialogueEnded()) {
-            textToDraw = mainDialogues[currentTextIndex];
+            textToDraw = LanguageController.getText(mainDialogueKeys[currentTextIndex]);
         } else {
-            textToDraw = precepts[save.getZoteCurrentPrecept()];
+            textToDraw = LanguageController.getText(preceptKeys[save.getZoteCurrentPrecept()]);
         }
 
         batch.begin();
         glyphLayout.setText(dialogueFont, textToDraw, Color.WHITE, width - 40, Align.topLeft, true);
         dialogueFont.draw(batch, glyphLayout, x + 20, y + height - 20);
 
-        glyphLayout.setText(dialogueFont, "[Press Enter]", Color.LIGHT_GRAY, width - 40,
+        glyphLayout.setText(dialogueFont, LanguageController.getText("pressEnter"), Color.LIGHT_GRAY, width - 40,
             Align.bottomRight, false);
         dialogueFont.draw(batch, glyphLayout, x + 20, y + 30);
         batch.end();

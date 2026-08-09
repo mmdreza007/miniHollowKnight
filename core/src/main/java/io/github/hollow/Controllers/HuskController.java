@@ -75,7 +75,7 @@ public class HuskController {
                     }
 
                     if (husk.getStateTime() >= husk.getRestDuration()) {
-                        husk.setFacingDirection(-husk.getFacingDirection()); // Face alternative way
+                        husk.setFacingDirection(-husk.getFacingDirection());
                         husk.setCurrentState(HuskModel.State.WALKING);
                     }
                     break;

@@ -1,12 +1,10 @@
 package io.github.hollow.views;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import io.github.hollow.models.FalseKnightModel;
 import io.github.hollow.models.FalseKnightModel.State;
@@ -16,6 +14,8 @@ import java.util.List;
 
 public class FalseKnightView {
     private static final float SPRITE_SCALE = 3;
+
+    private static final float WAVE_VISUAL_SIZE = 260f;
 
     private final Animation<TextureRegion> idleAnimation;
     private final Animation<TextureRegion> turnAnimation;
@@ -33,6 +33,7 @@ public class FalseKnightView {
     private final Animation<TextureRegion> deathHitAnimation;
     private final Animation<TextureRegion> stunRecoverAnimation;
     private final Animation<TextureRegion> deathFallAnimation;
+    private final Animation<TextureRegion> waveAnimation;
 
     private final List<Texture> ownedTextures = new ArrayList<>();
 
@@ -69,6 +70,8 @@ public class FalseKnightView {
             0.1f);
         deathFallAnimation = load("animations/falseKnight/deathFall/DeathFall_%03d.png", 0, 2,
             0.1f);
+        waveAnimation = load("animations/falseKnight/wave/Shockwave_%03d.png", 0, 7,
+            0.05f);
     }
 
     private Animation<TextureRegion> load(String pathFormat, int start, int end, float frameDuration) {
@@ -111,12 +114,24 @@ public class FalseKnightView {
         batch.draw(frame, x, y, width, height);
     }
 
-    public void drawWave(ShapeRenderer shapeRenderer, FalseKnightModel boss) {
+    public void drawWave(SpriteBatch batch, FalseKnightModel boss) {
         if (!boss.isWaveActive()) return;
 
-        Rectangle wave = boss.getWaveHitbox();
-        shapeRenderer.setColor(new Color(1f, 0.55f, 0.15f, 0.85f));
-        shapeRenderer.rect(wave.x, wave.y, wave.width, wave.height);
+        TextureRegion frame = waveAnimation.getKeyFrame(boss.getWaveLifetime(), false);
+
+        boolean facingRight = boss.getWaveDirection() > 0;
+        if (facingRight && frame.isFlipX()) frame.flip(true, false);
+        else if (!facingRight && !frame.isFlipX()) frame.flip(true, false);
+
+        Rectangle hitbox = boss.getWaveHitbox();
+
+        float width = WAVE_VISUAL_SIZE;
+        float height = WAVE_VISUAL_SIZE;
+
+        float x = hitbox.x + hitbox.width / 2f - width / 2f;
+        float y = hitbox.y;
+
+        batch.draw(frame, x, y, width, height);
     }
 
     private Animation<TextureRegion> animationFor(State state) {

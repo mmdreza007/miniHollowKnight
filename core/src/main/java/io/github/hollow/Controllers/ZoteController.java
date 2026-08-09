@@ -45,7 +45,7 @@ public class ZoteController {
                 if (zote.getActionTimer() <= 0) {
                     if (zote.getCurrentState() == ZoteModel.State.TURN) {
                         zote.setCurrentState(ZoteModel.State.IDLE);
-                        zote.setActionTimer(0.1f); // tiny buffer before he can attack again, tweak/remove as you like
+                        zote.setActionTimer(0.1f);
                     }
                     else if (zote.getCurrentState() == ZoteModel.State.IDLE) {
                         zote.setCurrentState(ZoteModel.State.ATTACK);

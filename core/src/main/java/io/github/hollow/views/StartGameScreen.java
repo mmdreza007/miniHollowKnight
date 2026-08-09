@@ -88,7 +88,8 @@ public class StartGameScreen extends BaseMenuScreen {
 
             if (saves[i] == null) {
                 slotNumber.setText((i + 1) + ".   " + controller.getLocalizedNewGame());
-            } else {
+            }
+            else {
                 Label topLeft = new Label(controller.getBiomeName(i), new Label.LabelStyle(smallFont, Color.WHITE));
                 Table topLeftTable = new Table();
                 topLeftTable.add(topLeft).left().top();
@@ -120,7 +121,7 @@ public class StartGameScreen extends BaseMenuScreen {
 
             if (saves[i] != null) {
                 buttons[id + 1] = new TextButton(controller.getLocalizedClearSave(), backBtnStyle);
-                savesTable.add(buttons[id + 1]).size(150, 50);
+                savesTable.add(buttons[id + 1]).size(220, 50);
 
                 buttons[id + 1].addListener(new InputListener() {
                     @Override

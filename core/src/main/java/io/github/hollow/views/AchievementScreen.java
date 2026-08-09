@@ -94,7 +94,7 @@ public class AchievementScreen implements Screen {
         Stack iconStack = new Stack();
         Image icon = new Image(iconTexture);
         if (!unlocked) {
-            icon.setColor(0.4f, 0.4f, 0.4f, 0.45f); // gray + lower alpha
+            icon.setColor(0.4f, 0.4f, 0.4f, 0.45f);
         }
         iconStack.add(icon);
 

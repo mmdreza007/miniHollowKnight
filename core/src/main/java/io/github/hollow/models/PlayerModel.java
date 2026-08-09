@@ -92,6 +92,8 @@ public class PlayerModel {
     private boolean godMode = false;
     private boolean emergencyHeal = false;
 
+    private boolean castingShadowSpell = false;
+
     public PlayerModel(Vector2 spawnPoint) {
         this.charPos = new Vector2(spawnPoint.x - CHAR_WIDTH / 2, spawnPoint.y);
         this.velocity = new Vector2(0, 0);
@@ -582,5 +584,13 @@ public class PlayerModel {
 
     public void setEmergencyHeal(boolean emergencyHeal) {
         this.emergencyHeal = emergencyHeal;
+    }
+
+    public boolean isCastingShadowSpell() {
+        return castingShadowSpell;
+    }
+
+    public void setCastingShadowSpell(boolean castingShadowSpell) {
+        this.castingShadowSpell = castingShadowSpell;
     }
 }

@@ -62,6 +62,9 @@ public enum Music {
 
     ENEMY_DAMAGE(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/enemy_damage.wav")),
         false, true)),
+
+    ZOTE_TALK(new AudioPlayer(Gdx.audio.newMusic(Gdx.files.internal("music/Zote.wav")),
+        false, true));
     ;
 
     private final AudioPlayer player;

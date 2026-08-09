@@ -55,11 +55,12 @@ public class PauseOverlay {
         table.center();
         table.defaults().spaceBottom(30);
 
+
         Label.LabelStyle labelStyle = new Label.LabelStyle(titleFont, Color.WHITE);
-        Label titleLabel = new Label("PAUSED", labelStyle);
+        Label titleLabel = new Label(LanguageController.getText("pausedText"), labelStyle);
         table.add(titleLabel).padBottom(50).row();
 
-        TextButton resumeButton = new TextButton("RESUME", buttonStyle);
+        TextButton resumeButton = new TextButton(LanguageController.getText("resumeBtn"), buttonStyle);
         resumeButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -68,7 +69,7 @@ public class PauseOverlay {
         });
         table.add(resumeButton).row();
 
-        TextButton optionsBtn = new TextButton("OPTIONS", buttonStyle);
+        TextButton optionsBtn = new TextButton(LanguageController.getText("optionsBtn"), buttonStyle);
         optionsBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -77,7 +78,7 @@ public class PauseOverlay {
         });
         table.add(optionsBtn).row();
 
-        TextButton guideBtn = new TextButton("GUIDE", buttonStyle);
+        TextButton guideBtn = new TextButton(LanguageController.getText("guideBtn"), buttonStyle);
         guideBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -86,7 +87,7 @@ public class PauseOverlay {
         });
         table.add(guideBtn).row();
 
-        TextButton quitBtn = new TextButton("QUIT TO MENU", buttonStyle);
+        TextButton quitBtn = new TextButton(LanguageController.getText("quitToMenuBtn"), buttonStyle);
         quitBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {

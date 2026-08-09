@@ -300,14 +300,15 @@ public class PlayController {
         for (ScreamModel scream : activeScreams) {
             scream.update(delta);
 
-            for (EnemyModel enemy : getAllEnemies()) {
-                if (!enemy.isDead() && enemy.getSpellInvulnerabilityTimer() <= 0) {
-                    if (scream.getBounds().overlaps(enemy.getHitbox())) {
+            int tickDamage = scream.pollNextTickDamage();
+            if (tickDamage > 0) {
+                for (EnemyModel enemy : getAllEnemies()) {
+                    if (!enemy.isDead() && scream.getBounds().overlaps(enemy.getHitbox())) {
                         if (enemy instanceof CrystalGuardianModel) {
                             CrystalGuardianController.cancelLaser((CrystalGuardianModel) enemy,
                                 model.getActiveCrystalLasers());
                         }
-                        enemy.onScreamHit(scream.getDamage(), playerCenterX, save);
+                        enemy.onScreamHit(tickDamage, playerCenterX, save);
                         Music.ENEMY_DAMAGE.getPlayer().run();
                     }
                 }

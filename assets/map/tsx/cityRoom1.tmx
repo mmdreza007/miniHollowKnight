@@ -558,12 +558,12 @@
     <property name="solid" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="4" x="0" y="204" width="66" height="670">
+  <object id="4" x="0" y="204" width="60" height="670">
    <properties>
     <property name="solid" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="5" x="555" y="195" width="58" height="650">
+  <object id="5" x="561" y="195" width="52" height="650">
    <properties>
     <property name="solid" type="bool" value="true"/>
    </properties>

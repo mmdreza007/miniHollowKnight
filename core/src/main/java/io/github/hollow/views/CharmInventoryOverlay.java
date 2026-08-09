@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.hollow.Controllers.CharmController;
 import io.github.hollow.Controllers.LanguageController;
 import io.github.hollow.models.enums.Charm;
+import io.github.hollow.models.enums.Language;
 
 import java.time.temporal.TemporalQueries;
 

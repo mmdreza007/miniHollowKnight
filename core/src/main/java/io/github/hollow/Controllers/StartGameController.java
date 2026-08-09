@@ -43,7 +43,8 @@ public class StartGameController {
             appModel.setSave(slotIndex, null);
             appModel.save();
             router.navigateToStartGame();
-        } else {
+        }
+        else {
             Save[] saves = appModel.getSaves();
             Save currentSave = saves[slotIndex];
             if (currentSave == null) {

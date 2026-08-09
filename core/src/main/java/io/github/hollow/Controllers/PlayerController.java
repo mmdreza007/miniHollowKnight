@@ -2,6 +2,7 @@ package io.github.hollow.Controllers;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import io.github.hollow.Main;
 import io.github.hollow.models.FireballModel;
 import io.github.hollow.models.PlayerModel;
 import io.github.hollow.models.Save;
@@ -20,6 +21,8 @@ public class PlayerController {
 
     private boolean focusSpellBlocked = false;
     private float focusButtonHeldTimer = 0;
+
+    private static final float SHADOW_DAMAGE_MULTIPLIER = 1.5f;
 
     public PlayerController(PlayerModel playerModel, PlayerPhysicsController physicsController,
                             PlayController playController, GameInputProcessor inputProcessor,
@@ -325,6 +328,10 @@ public class PlayerController {
         playerModel.setVelocityX(0);
         playerModel.setSoul(playerModel.getSoul() - 33);
 
+        boolean shadow = save.isCharmEquipped(Charm.VOID_HEART.ordinal());
+        playerModel.setCastingShadowSpell(shadow);
+        float dmgMul = shadow ? SHADOW_DAMAGE_MULTIPLIER : 1f;
+
         ScreenShake.trigger(5f, 0.15f);
 
         if (viewListener != null) {
@@ -338,9 +345,9 @@ public class PlayerController {
             float spawnX = playerModel.getCharPos().x + (PlayerModel.getCharWidth() / 2) - 300;
             float spawnY = playerModel.getCharPos().y + PlayerModel.getCharHeight() - 20;
 
-            int damage = playerModel.getNailDamage() * 4;
+            int damage = Math.round(playerModel.getNailDamage() * 4 * dmgMul);
 
-            ScreamModel scream = new ScreamModel(spawnX, spawnY, playerModel.getFacingDirection(), damage);
+            ScreamModel scream = new ScreamModel(spawnX, spawnY, playerModel.getFacingDirection(), damage, shadow);
 
             if (playController != null) {
                 playController.getActiveScreams().add(scream);
@@ -359,9 +366,10 @@ public class PlayerController {
                 : playerModel.getCharPos().x - 200;
             float spawnY = playerModel.getCharPos().y;
 
-            int damage = playerModel.getNailDamage() * 3;
+            int damage = Math.round(playerModel.getNailDamage() * 3 * dmgMul);
 
-            FireballModel fireball = new FireballModel(spawnX, spawnY, playerModel.getFacingDirection(), damage);
+            FireballModel fireball = new FireballModel(spawnX, spawnY, playerModel.getFacingDirection(), damage,
+                shadow);
 
             if (playController != null) {
                 playController.getActiveFireballs().add(fireball);

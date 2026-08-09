@@ -51,8 +51,10 @@ public class FalseKnightModel extends EnemyModel {
     private static final float WAVE_START_SPEED = 260f;
     private static final float WAVE_MAX_SPEED = 780f;
     private static final float WAVE_ACCEL = 420f;
-    private static final float WAVE_WIDTH = 70f;
-    private static final float WAVE_HEIGHT = 44f;
+
+    private static final float WAVE_WIDTH = 60f;
+    private static final float WAVE_HEIGHT = 180f;
+
     private static final float WAVE_MAX_LIFETIME = 1.6f;
 
     public FalseKnightModel(float x, float y) {
@@ -273,6 +275,14 @@ public class FalseKnightModel extends EnemyModel {
 
     public boolean isWaveActive() {
         return waveActive;
+    }
+
+    public float getWaveLifetime() {
+        return waveLifetime;
+    }
+
+    public int getWaveDirection() {
+        return waveDirection;
     }
 
     public Rectangle getWaveHitbox() {

@@ -12,12 +12,12 @@ import java.util.List;
 public class GuideController {
     private final GuideModel model;
     private final ScreenRouter router;
-    private final CheatManager cheatManager;
 
-    public GuideController(GuideModel model, ScreenRouter router, CheatManager cheatManager) {
+    public GuideController(GuideModel model, ScreenRouter router) {
         this.model = model;
         this.router = router;
-        this.cheatManager = cheatManager;
+
+        KeybindManager.loadKeybinds();
     }
 
     public List<GuideEntry> getEntries() {
@@ -40,10 +40,20 @@ public class GuideController {
         return LanguageController.getText(model.getEntries().get(index).getDescriptionKey());
     }
 
+    /**
+     * Returns a display string for the entry's keybind(s), e.g. "Z" for a single key,
+     * or "UP + F" for a combo ability like Scream. Returns "" for entries with no keybind
+     * (e.g. cheats, which are activated directly rather than bound to a key).
+     */
     public String getKeybindDisplay(int index) {
-        String prefKey = model.getEntries().get(index).getKeybindPrefKey();
-        if (prefKey == null) return "";
-        return KeybindManager.getControlString(prefKey);
+        GuideEntry entry = model.getEntries().get(index);
+        if (!entry.hasKeybind()) return "";
+
+        String display = KeybindManager.getControlString(entry.getPrimaryKeybindPrefKey());
+        if (entry.isComboKeybind()) {
+            display += " + " + KeybindManager.getControlString(entry.getSecondaryKeybindPrefKey());
+        }
+        return display;
     }
 
     public boolean isCheat(int index) {
@@ -52,9 +62,6 @@ public class GuideController {
 
     public void activateSelected() {
         GuideEntry entry = model.getSelectedEntry();
-        if (entry.getCategory() == GuideCategory.CHEAT) {
-            cheatManager.execute(entry.getId());
-        }
     }
 
     public void back() {
